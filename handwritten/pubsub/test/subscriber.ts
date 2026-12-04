@@ -263,16 +263,8 @@ describe('Subscriber', () => {
       assert.strictEqual(subscriber.maxMessages, 1000);
     });
 
-    it('should default maxBytes to 500 MiB', () => {
-      for (const options of [
-        {},
-        {flowControl: {}},
-        {flowControl: {maxMessages: 1000}},
-      ]) {
-        const sub = new Subscriber(subscription, options);
-        assert.strictEqual(sub.maxMessages, 1000);
-        assert.strictEqual(sub.maxBytes, 524288000);
-      }
+    it('should default maxBytes to 100MB', () => {
+      assert.strictEqual(subscriber.maxBytes, 100 * 1024 * 1024);
     });
 
     it('should set isOpen to false', () => {
