@@ -1,7 +1,7 @@
 {
   "name": "@tw/pubsub",
   "description": "Cloud Pub/Sub Client Library for Node.js",
-  "version": "6.1.0-rc.0",
+  "version": "6.4.1-rc.0",
   "license": "Apache-2.0",
   "author": "Google Inc.",
   "engines": {
