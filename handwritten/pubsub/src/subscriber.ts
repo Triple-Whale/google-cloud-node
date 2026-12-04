@@ -702,6 +702,7 @@ export class Subscriber extends EventEmitter {
   private _name!: string;
   private _options!: SubscriberOptions;
   private _stream!: MessageStream;
+  private _isPullingPaused = false;
   private _subscription: Subscription;
 
   // We keep this separate from ackDeadline, because ackDeadline could
@@ -1190,7 +1191,15 @@ export class Subscriber extends EventEmitter {
 
     this._inventory
       .on('full', () => this._stream.pause())
-      .on('free', () => this._stream.resume());
+      .on('free', () => {
+        if (!this._isPullingPaused && !this._inventory.isFull()) {
+          this._stream.resume();
+        }
+      });
+
+    if (this._isPullingPaused) {
+      this._stream.pause();
+    }
 
     this._stream.start().catch(err => {
       this.emit('error', err);
@@ -1198,6 +1207,20 @@ export class Subscriber extends EventEmitter {
     });
 
     this.isOpen = true;
+  }
+
+  pausePulling(): void {
+    this._isPullingPaused = true;
+    if (this.isOpen) {
+      this._stream.pause();
+    }
+  }
+
+  resumePulling(): void {
+    this._isPullingPaused = false;
+    if (this.isOpen && !this._inventory.isFull()) {
+      this._stream.resume();
+    }
   }
 
   /**

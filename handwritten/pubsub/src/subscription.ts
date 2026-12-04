@@ -967,6 +967,23 @@ export class Subscription extends EventEmitter {
   }
 
   /**
+   * Pauses transport reads while continuing acknowledgements and lease extension.
+   * Already received messages continue to reach message listeners, subject to the
+   * existing flow-control options. This may be called before adding a listener.
+   */
+  pausePulling(): void {
+    this._subscriber.pausePulling();
+  }
+
+  /**
+   * Resumes transport reads, subject to the subscription's flow-control limits.
+   * This does not reopen a closed subscription.
+   */
+  resumePulling(): void {
+    this._subscriber.resumePulling();
+  }
+
+  /**
    * @typedef {array} SeekResponse
    * @property {object} 0 The full API response.
    */
@@ -1127,6 +1144,10 @@ export class Subscription extends EventEmitter {
   }
   /**
    * Sets the Subscription options.
+   *
+   * Flow control changes update the local inventory immediately. The aggregate
+   * message and byte limits are divided equally across streams when opening the
+   * subscription. Close and reopen it to apply new limits to the streams.
    *
    * @param {SubscriberOptions} options The options.
    */
