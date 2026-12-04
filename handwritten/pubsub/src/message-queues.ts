@@ -243,7 +243,7 @@ export abstract class MessageQueue {
         this._requests.length + 1 >= maxMessages!
           ? 'going over count'
           : 'going over size';
-      await this.flush(reason);
+      this.flush(reason).catch(() => {});
     }
 
     // Add the message to the current batch.

@@ -156,7 +156,7 @@ describe('MessageQueues', () => {
       });
 
       it('should flush the queue if at capacity', () => {
-        const stub = sandbox.stub(messageQueue, 'flush');
+        const stub = sandbox.stub(messageQueue, 'flush').resolves();
 
         messageQueue.setOptions({maxMessages: 1});
         void messageQueue.add(new FakeMessage() as Message);
@@ -165,7 +165,7 @@ describe('MessageQueues', () => {
       });
 
       it('should flush the queue if at byte capacity', () => {
-        const stub = sandbox.stub(messageQueue, 'flush');
+        const stub = sandbox.stub(messageQueue, 'flush').resolves();
 
         messageQueue.bytes = messageTypes.MAX_BATCH_BYTES - 10;
         void messageQueue.add(new FakeMessage() as Message);
@@ -184,6 +184,36 @@ describe('MessageQueues', () => {
         assert.strictEqual(stub.callCount, 0);
         clock.tick(delay);
         assert.strictEqual(stub.callCount, 1);
+      });
+
+      it('should register additions before a count-triggered preflush completes', async () => {
+        TestUtils.useFakeTimers(sandbox);
+        const sendDone = defer<void>();
+        sandbox.stub(messageQueue, '_sendBatch').callsFake(async batch => {
+          await sendDone.promise;
+          batch.forEach(message => message.responsePromise?.resolve());
+          return [];
+        });
+        const flush = sandbox.spy(messageQueue, 'flush');
+        messageQueue.setOptions({maxMessages: 1});
+
+        const completion = messageQueue.add(fakeMessage());
+        const pendingBeforePreflush = messageQueue.numPendingRequests;
+        const inFlightBeforePreflush = messageQueue.numInFlightRequests;
+        let completed = false;
+        void completion.then(() => (completed = true));
+
+        sendDone.resolve();
+        await flush.firstCall.returnValue;
+        const completedBeforeOwnFlush = completed;
+        await messageQueue.flush('test');
+        await completion;
+
+        assert.strictEqual(pendingBeforePreflush, 1);
+        assert.strictEqual(inFlightBeforePreflush, 1);
+        assert.strictEqual(completedBeforeOwnFlush, false);
+        assert.strictEqual(messageQueue.numPendingRequests, 0);
+        assert.strictEqual(messageQueue.numInFlightRequests, 0);
       });
 
       it('should return a Promise that resolves when the ack is sent', async () => {

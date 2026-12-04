@@ -23,8 +23,10 @@ import type {
   CallOptions,
   Descriptors,
   ClientOptions,
+  PaginationCallback,
+  GaxCall,
 } from 'google-gax';
-
+import {Transform} from 'stream';
 import * as protos from '../../protos/protos';
 import jsonProtos = require('../../protos/protos.json');
 import {loggingUtils as logging, decodeAnyProtosInArray} from 'google-gax';
@@ -209,6 +211,9 @@ export class UserServiceClient {
       adBreakPathTemplate: new this._gaxModule.PathTemplate(
         'networks/{network_code}/liveStreamEventsByAssetKey/{asset_key}/adBreaks/{ad_break}',
       ),
+      adCategoryPathTemplate: new this._gaxModule.PathTemplate(
+        'networks/{network_code}/adCategories/{ad_category}',
+      ),
       adReviewCenterAdPathTemplate: new this._gaxModule.PathTemplate(
         'networks/{network_code}/webProperties/{web_property_code}/adReviewCenterAds/{ad_review_center_ad}',
       ),
@@ -221,11 +226,20 @@ export class UserServiceClient {
       adUnitPathTemplate: new this._gaxModule.PathTemplate(
         'networks/{network_code}/adUnits/{ad_unit}',
       ),
+      allocationDeliveryProfilePathTemplate: new this._gaxModule.PathTemplate(
+        'networks/{network_code}/allocationDeliveryProfiles/{allocation_delivery_profile}',
+      ),
       applicationPathTemplate: new this._gaxModule.PathTemplate(
         'networks/{network_code}/applications/{application}',
       ),
+      assetPathTemplate: new this._gaxModule.PathTemplate(
+        'networks/{network_code}/assets/{asset}',
+      ),
       audienceSegmentPathTemplate: new this._gaxModule.PathTemplate(
         'networks/{network_code}/audienceSegments/{audience_segment}',
+      ),
+      audienceSegmentCategoryPathTemplate: new this._gaxModule.PathTemplate(
+        'networks/{network_code}/audienceSegmentCategories/{audience_segment_category}',
       ),
       bandwidthGroupPathTemplate: new this._gaxModule.PathTemplate(
         'networks/{network_code}/bandwidthGroups/{bandwidth_group}',
@@ -241,6 +255,9 @@ export class UserServiceClient {
       ),
       cdnConfigPathTemplate: new this._gaxModule.PathTemplate(
         'networks/{network_code}/cdnConfigs/{cdn_config}',
+      ),
+      changeEventPathTemplate: new this._gaxModule.PathTemplate(
+        'networks/{network_code}/changeEvents/{change_event}',
       ),
       childPublisherPathTemplate: new this._gaxModule.PathTemplate(
         'networks/{network_code}/childPublishers/{child_publisher}',
@@ -312,14 +329,26 @@ export class UserServiceClient {
       entitySignalsMappingPathTemplate: new this._gaxModule.PathTemplate(
         'networks/{network_code}/entitySignalsMappings/{entity_signals_mapping}',
       ),
+      forecastAdjustmentPathTemplate: new this._gaxModule.PathTemplate(
+        'networks/{network_code}/forecastAdjustments/{forecast_adjustment}',
+      ),
       geoTargetPathTemplate: new this._gaxModule.PathTemplate(
         'networks/{network_code}/geoTargets/{geo_target}',
+      ),
+      inventoryUrlPathTemplate: new this._gaxModule.PathTemplate(
+        'networks/{network_code}/inventoryUrls/{inventory_url}',
       ),
       labelPathTemplate: new this._gaxModule.PathTemplate(
         'networks/{network_code}/labels/{label}',
       ),
       lineItemPathTemplate: new this._gaxModule.PathTemplate(
         'networks/{network_code}/lineItems/{line_item}',
+      ),
+      lineItemCreativeAssociationPathTemplate: new this._gaxModule.PathTemplate(
+        'networks/{network_code}/lineItems/{line_item}/creatives/{creative}',
+      ),
+      lineItemTemplatePathTemplate: new this._gaxModule.PathTemplate(
+        'networks/{network_code}/lineItemTemplates/{line_item_template}',
       ),
       linkedDevicePathTemplate: new this._gaxModule.PathTemplate(
         'networks/{network_code}/linkedDevices/{linked_device}',
@@ -369,6 +398,9 @@ export class UserServiceClient {
       programmaticBuyerPathTemplate: new this._gaxModule.PathTemplate(
         'networks/{network_code}/programmaticBuyers/{programmatic_buyer}',
       ),
+      proposalPathTemplate: new this._gaxModule.PathTemplate(
+        'networks/{network_code}/proposals/{proposal}',
+      ),
       reportPathTemplate: new this._gaxModule.PathTemplate(
         'networks/{network_code}/reports/{report}',
       ),
@@ -399,6 +431,9 @@ export class UserServiceClient {
       thirdPartyCompanyPathTemplate: new this._gaxModule.PathTemplate(
         'networks/{network_code}/thirdPartyCompanies/{third_party_company}',
       ),
+      trafficForecastSegmentPathTemplate: new this._gaxModule.PathTemplate(
+        'networks/{network_code}/trafficForecastSegments/{traffic_forecast_segment}',
+      ),
       userPathTemplate: new this._gaxModule.PathTemplate(
         'networks/{network_code}/users/{user}',
       ),
@@ -407,6 +442,23 @@ export class UserServiceClient {
       ),
       webPropertyPathTemplate: new this._gaxModule.PathTemplate(
         'networks/{network_code}/webProperties/{web_property}',
+      ),
+      yieldGroupPathTemplate: new this._gaxModule.PathTemplate(
+        'networks/{network_code}/yieldGroups/{yield_group}',
+      ),
+      yieldPartnerPathTemplate: new this._gaxModule.PathTemplate(
+        'networks/{network_code}/yieldPartners/{yield_partner}',
+      ),
+    };
+
+    // Some of the methods on this service return "paged" results,
+    // (e.g. 50 results at a time, with tokens to get subsequent
+    // pages). Denote the keys used for pagination and results.
+    this.descriptors.page = {
+      listUsers: new this._gaxModule.PageDescriptor(
+        'pageToken',
+        'nextPageToken',
+        'users',
       ),
     };
 
@@ -459,7 +511,16 @@ export class UserServiceClient {
 
     // Iterate over each of the methods that the service provides
     // and create an API call method for each.
-    const userServiceStubMethods = ['getUser'];
+    const userServiceStubMethods = [
+      'getUser',
+      'listUsers',
+      'createUser',
+      'batchCreateUsers',
+      'batchActivateUsers',
+      'batchDeactivateUsers',
+      'updateUser',
+      'batchUpdateUsers',
+    ];
     for (const methodName of userServiceStubMethods) {
       const callPromise = this.userServiceStub.then(
         stub =>
@@ -475,7 +536,7 @@ export class UserServiceClient {
         },
       );
 
-      const descriptor = undefined;
+      const descriptor = this.descriptors.page[methodName] || undefined;
       const apiCall = this._gaxModule.createApiCall(
         callPromise,
         this._defaults[methodName],
@@ -662,7 +723,7 @@ export class UserServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getUser request %j', request);
+    this._log.debug('getUser request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.ads.admanager.v1.IUser,
@@ -671,7 +732,7 @@ export class UserServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getUser response %j', response);
+          this._log.debug('getUser response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -683,7 +744,815 @@ export class UserServiceClient {
           protos.google.ads.admanager.v1.IGetUserRequest | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('getUser response %j', response);
+          this._log.debug('getUser response %j', response);
+          return [response, options, rawResponse];
+        },
+      )
+      .catch((error: any) => {
+        if (
+          error &&
+          'statusDetails' in error &&
+          error.statusDetails instanceof Array
+        ) {
+          const protos = this._gaxModule.protobuf.Root.fromJSON(
+            jsonProtos,
+          ) as unknown as gax.protobuf.Type;
+          error.statusDetails = decodeAnyProtosInArray(
+            error.statusDetails,
+            protos,
+          );
+        }
+        throw error;
+      });
+  }
+  /**
+   * Creates a `User` object.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.parent
+   *   Required. The parent resource where this `User` will be created.
+   *   Format: `networks/{network_code}`
+   * @param {google.ads.admanager.v1.User} request.user
+   *   Required. The `User` to create.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing {@link protos.google.ads.admanager.v1.User|User}.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#regular-methods | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/user_service.create_user.js</caption>
+   * region_tag:admanager_v1_generated_UserService_CreateUser_async
+   */
+  createUser(
+    request?: protos.google.ads.admanager.v1.ICreateUserRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      protos.google.ads.admanager.v1.IUser,
+      protos.google.ads.admanager.v1.ICreateUserRequest | undefined,
+      {} | undefined,
+    ]
+  >;
+  createUser(
+    request: protos.google.ads.admanager.v1.ICreateUserRequest,
+    options: CallOptions,
+    callback: Callback<
+      protos.google.ads.admanager.v1.IUser,
+      protos.google.ads.admanager.v1.ICreateUserRequest | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  createUser(
+    request: protos.google.ads.admanager.v1.ICreateUserRequest,
+    callback: Callback<
+      protos.google.ads.admanager.v1.IUser,
+      protos.google.ads.admanager.v1.ICreateUserRequest | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  createUser(
+    request?: protos.google.ads.admanager.v1.ICreateUserRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | Callback<
+          protos.google.ads.admanager.v1.IUser,
+          protos.google.ads.admanager.v1.ICreateUserRequest | null | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      protos.google.ads.admanager.v1.IUser,
+      protos.google.ads.admanager.v1.ICreateUserRequest | null | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<
+    [
+      protos.google.ads.admanager.v1.IUser,
+      protos.google.ads.admanager.v1.ICreateUserRequest | undefined,
+      {} | undefined,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        parent: request.parent ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug('createUser request %j', request);
+    const wrappedCallback:
+      | Callback<
+          protos.google.ads.admanager.v1.IUser,
+          protos.google.ads.admanager.v1.ICreateUserRequest | null | undefined,
+          {} | null | undefined
+        >
+      | undefined = callback
+      ? (error, response, options, rawResponse) => {
+          this._log.debug('createUser response %j', response);
+          callback!(error, response, options, rawResponse); // We verified callback above.
+        }
+      : undefined;
+    return this.innerApiCalls
+      .createUser(request, options, wrappedCallback)
+      ?.then(
+        ([response, options, rawResponse]: [
+          protos.google.ads.admanager.v1.IUser,
+          protos.google.ads.admanager.v1.ICreateUserRequest | undefined,
+          {} | undefined,
+        ]) => {
+          this._log.debug('createUser response %j', response);
+          return [response, options, rawResponse];
+        },
+      )
+      .catch((error: any) => {
+        if (
+          error &&
+          'statusDetails' in error &&
+          error.statusDetails instanceof Array
+        ) {
+          const protos = this._gaxModule.protobuf.Root.fromJSON(
+            jsonProtos,
+          ) as unknown as gax.protobuf.Type;
+          error.statusDetails = decodeAnyProtosInArray(
+            error.statusDetails,
+            protos,
+          );
+        }
+        throw error;
+      });
+  }
+  /**
+   * Creates `User` objects.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.parent
+   *   Required. The parent resource where `Users` will be created.
+   *   Format: `networks/{network_code}`
+   *   The parent field in the CreateUserRequest must match this
+   *   field.
+   * @param {number[]} request.requests
+   *   Required. The `User` objects to create.
+   *   A maximum of 100 objects can be created in a batch.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing {@link protos.google.ads.admanager.v1.BatchCreateUsersResponse|BatchCreateUsersResponse}.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#regular-methods | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/user_service.batch_create_users.js</caption>
+   * region_tag:admanager_v1_generated_UserService_BatchCreateUsers_async
+   */
+  batchCreateUsers(
+    request?: protos.google.ads.admanager.v1.IBatchCreateUsersRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      protos.google.ads.admanager.v1.IBatchCreateUsersResponse,
+      protos.google.ads.admanager.v1.IBatchCreateUsersRequest | undefined,
+      {} | undefined,
+    ]
+  >;
+  batchCreateUsers(
+    request: protos.google.ads.admanager.v1.IBatchCreateUsersRequest,
+    options: CallOptions,
+    callback: Callback<
+      protos.google.ads.admanager.v1.IBatchCreateUsersResponse,
+      | protos.google.ads.admanager.v1.IBatchCreateUsersRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  batchCreateUsers(
+    request: protos.google.ads.admanager.v1.IBatchCreateUsersRequest,
+    callback: Callback<
+      protos.google.ads.admanager.v1.IBatchCreateUsersResponse,
+      | protos.google.ads.admanager.v1.IBatchCreateUsersRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  batchCreateUsers(
+    request?: protos.google.ads.admanager.v1.IBatchCreateUsersRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | Callback<
+          protos.google.ads.admanager.v1.IBatchCreateUsersResponse,
+          | protos.google.ads.admanager.v1.IBatchCreateUsersRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      protos.google.ads.admanager.v1.IBatchCreateUsersResponse,
+      | protos.google.ads.admanager.v1.IBatchCreateUsersRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<
+    [
+      protos.google.ads.admanager.v1.IBatchCreateUsersResponse,
+      protos.google.ads.admanager.v1.IBatchCreateUsersRequest | undefined,
+      {} | undefined,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        parent: request.parent ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug('batchCreateUsers request %j', request);
+    const wrappedCallback:
+      | Callback<
+          protos.google.ads.admanager.v1.IBatchCreateUsersResponse,
+          | protos.google.ads.admanager.v1.IBatchCreateUsersRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >
+      | undefined = callback
+      ? (error, response, options, rawResponse) => {
+          this._log.debug('batchCreateUsers response %j', response);
+          callback!(error, response, options, rawResponse); // We verified callback above.
+        }
+      : undefined;
+    return this.innerApiCalls
+      .batchCreateUsers(request, options, wrappedCallback)
+      ?.then(
+        ([response, options, rawResponse]: [
+          protos.google.ads.admanager.v1.IBatchCreateUsersResponse,
+          protos.google.ads.admanager.v1.IBatchCreateUsersRequest | undefined,
+          {} | undefined,
+        ]) => {
+          this._log.debug('batchCreateUsers response %j', response);
+          return [response, options, rawResponse];
+        },
+      )
+      .catch((error: any) => {
+        if (
+          error &&
+          'statusDetails' in error &&
+          error.statusDetails instanceof Array
+        ) {
+          const protos = this._gaxModule.protobuf.Root.fromJSON(
+            jsonProtos,
+          ) as unknown as gax.protobuf.Type;
+          error.statusDetails = decodeAnyProtosInArray(
+            error.statusDetails,
+            protos,
+          );
+        }
+        throw error;
+      });
+  }
+  /**
+   * Activates a list of `User` objects.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.parent
+   *   Required. Format: `networks/{network_code}`
+   * @param {string[]} request.names
+   *   Required. The resource names of the `User` objects to activate.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing {@link protos.google.ads.admanager.v1.BatchActivateUsersResponse|BatchActivateUsersResponse}.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#regular-methods | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/user_service.batch_activate_users.js</caption>
+   * region_tag:admanager_v1_generated_UserService_BatchActivateUsers_async
+   */
+  batchActivateUsers(
+    request?: protos.google.ads.admanager.v1.IBatchActivateUsersRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      protos.google.ads.admanager.v1.IBatchActivateUsersResponse,
+      protos.google.ads.admanager.v1.IBatchActivateUsersRequest | undefined,
+      {} | undefined,
+    ]
+  >;
+  batchActivateUsers(
+    request: protos.google.ads.admanager.v1.IBatchActivateUsersRequest,
+    options: CallOptions,
+    callback: Callback<
+      protos.google.ads.admanager.v1.IBatchActivateUsersResponse,
+      | protos.google.ads.admanager.v1.IBatchActivateUsersRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  batchActivateUsers(
+    request: protos.google.ads.admanager.v1.IBatchActivateUsersRequest,
+    callback: Callback<
+      protos.google.ads.admanager.v1.IBatchActivateUsersResponse,
+      | protos.google.ads.admanager.v1.IBatchActivateUsersRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  batchActivateUsers(
+    request?: protos.google.ads.admanager.v1.IBatchActivateUsersRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | Callback<
+          protos.google.ads.admanager.v1.IBatchActivateUsersResponse,
+          | protos.google.ads.admanager.v1.IBatchActivateUsersRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      protos.google.ads.admanager.v1.IBatchActivateUsersResponse,
+      | protos.google.ads.admanager.v1.IBatchActivateUsersRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<
+    [
+      protos.google.ads.admanager.v1.IBatchActivateUsersResponse,
+      protos.google.ads.admanager.v1.IBatchActivateUsersRequest | undefined,
+      {} | undefined,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        parent: request.parent ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug('batchActivateUsers request %j', request);
+    const wrappedCallback:
+      | Callback<
+          protos.google.ads.admanager.v1.IBatchActivateUsersResponse,
+          | protos.google.ads.admanager.v1.IBatchActivateUsersRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >
+      | undefined = callback
+      ? (error, response, options, rawResponse) => {
+          this._log.debug('batchActivateUsers response %j', response);
+          callback!(error, response, options, rawResponse); // We verified callback above.
+        }
+      : undefined;
+    return this.innerApiCalls
+      .batchActivateUsers(request, options, wrappedCallback)
+      ?.then(
+        ([response, options, rawResponse]: [
+          protos.google.ads.admanager.v1.IBatchActivateUsersResponse,
+          protos.google.ads.admanager.v1.IBatchActivateUsersRequest | undefined,
+          {} | undefined,
+        ]) => {
+          this._log.debug('batchActivateUsers response %j', response);
+          return [response, options, rawResponse];
+        },
+      )
+      .catch((error: any) => {
+        if (
+          error &&
+          'statusDetails' in error &&
+          error.statusDetails instanceof Array
+        ) {
+          const protos = this._gaxModule.protobuf.Root.fromJSON(
+            jsonProtos,
+          ) as unknown as gax.protobuf.Type;
+          error.statusDetails = decodeAnyProtosInArray(
+            error.statusDetails,
+            protos,
+          );
+        }
+        throw error;
+      });
+  }
+  /**
+   * Deactivates a list of `User` objects.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.parent
+   *   Required. Format: `networks/{network_code}`
+   * @param {string[]} request.names
+   *   Required. The resource names of the `User` objects to deactivate.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing {@link protos.google.ads.admanager.v1.BatchDeactivateUsersResponse|BatchDeactivateUsersResponse}.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#regular-methods | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/user_service.batch_deactivate_users.js</caption>
+   * region_tag:admanager_v1_generated_UserService_BatchDeactivateUsers_async
+   */
+  batchDeactivateUsers(
+    request?: protos.google.ads.admanager.v1.IBatchDeactivateUsersRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      protos.google.ads.admanager.v1.IBatchDeactivateUsersResponse,
+      protos.google.ads.admanager.v1.IBatchDeactivateUsersRequest | undefined,
+      {} | undefined,
+    ]
+  >;
+  batchDeactivateUsers(
+    request: protos.google.ads.admanager.v1.IBatchDeactivateUsersRequest,
+    options: CallOptions,
+    callback: Callback<
+      protos.google.ads.admanager.v1.IBatchDeactivateUsersResponse,
+      | protos.google.ads.admanager.v1.IBatchDeactivateUsersRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  batchDeactivateUsers(
+    request: protos.google.ads.admanager.v1.IBatchDeactivateUsersRequest,
+    callback: Callback<
+      protos.google.ads.admanager.v1.IBatchDeactivateUsersResponse,
+      | protos.google.ads.admanager.v1.IBatchDeactivateUsersRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  batchDeactivateUsers(
+    request?: protos.google.ads.admanager.v1.IBatchDeactivateUsersRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | Callback<
+          protos.google.ads.admanager.v1.IBatchDeactivateUsersResponse,
+          | protos.google.ads.admanager.v1.IBatchDeactivateUsersRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      protos.google.ads.admanager.v1.IBatchDeactivateUsersResponse,
+      | protos.google.ads.admanager.v1.IBatchDeactivateUsersRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<
+    [
+      protos.google.ads.admanager.v1.IBatchDeactivateUsersResponse,
+      protos.google.ads.admanager.v1.IBatchDeactivateUsersRequest | undefined,
+      {} | undefined,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        parent: request.parent ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug('batchDeactivateUsers request %j', request);
+    const wrappedCallback:
+      | Callback<
+          protos.google.ads.admanager.v1.IBatchDeactivateUsersResponse,
+          | protos.google.ads.admanager.v1.IBatchDeactivateUsersRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >
+      | undefined = callback
+      ? (error, response, options, rawResponse) => {
+          this._log.debug('batchDeactivateUsers response %j', response);
+          callback!(error, response, options, rawResponse); // We verified callback above.
+        }
+      : undefined;
+    return this.innerApiCalls
+      .batchDeactivateUsers(request, options, wrappedCallback)
+      ?.then(
+        ([response, options, rawResponse]: [
+          protos.google.ads.admanager.v1.IBatchDeactivateUsersResponse,
+          (
+            | protos.google.ads.admanager.v1.IBatchDeactivateUsersRequest
+            | undefined
+          ),
+          {} | undefined,
+        ]) => {
+          this._log.debug('batchDeactivateUsers response %j', response);
+          return [response, options, rawResponse];
+        },
+      )
+      .catch((error: any) => {
+        if (
+          error &&
+          'statusDetails' in error &&
+          error.statusDetails instanceof Array
+        ) {
+          const protos = this._gaxModule.protobuf.Root.fromJSON(
+            jsonProtos,
+          ) as unknown as gax.protobuf.Type;
+          error.statusDetails = decodeAnyProtosInArray(
+            error.statusDetails,
+            protos,
+          );
+        }
+        throw error;
+      });
+  }
+  /**
+   * Updates a `User` object.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {google.ads.admanager.v1.User} request.user
+   *   Required. The `User` to update.
+   * @param {google.protobuf.FieldMask} [request.updateMask]
+   *   Optional. The list of fields to update.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing {@link protos.google.ads.admanager.v1.User|User}.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#regular-methods | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/user_service.update_user.js</caption>
+   * region_tag:admanager_v1_generated_UserService_UpdateUser_async
+   */
+  updateUser(
+    request?: protos.google.ads.admanager.v1.IUpdateUserRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      protos.google.ads.admanager.v1.IUser,
+      protos.google.ads.admanager.v1.IUpdateUserRequest | undefined,
+      {} | undefined,
+    ]
+  >;
+  updateUser(
+    request: protos.google.ads.admanager.v1.IUpdateUserRequest,
+    options: CallOptions,
+    callback: Callback<
+      protos.google.ads.admanager.v1.IUser,
+      protos.google.ads.admanager.v1.IUpdateUserRequest | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  updateUser(
+    request: protos.google.ads.admanager.v1.IUpdateUserRequest,
+    callback: Callback<
+      protos.google.ads.admanager.v1.IUser,
+      protos.google.ads.admanager.v1.IUpdateUserRequest | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  updateUser(
+    request?: protos.google.ads.admanager.v1.IUpdateUserRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | Callback<
+          protos.google.ads.admanager.v1.IUser,
+          protos.google.ads.admanager.v1.IUpdateUserRequest | null | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      protos.google.ads.admanager.v1.IUser,
+      protos.google.ads.admanager.v1.IUpdateUserRequest | null | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<
+    [
+      protos.google.ads.admanager.v1.IUser,
+      protos.google.ads.admanager.v1.IUpdateUserRequest | undefined,
+      {} | undefined,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        'user.name': request.user!.name ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug('updateUser request %j', request);
+    const wrappedCallback:
+      | Callback<
+          protos.google.ads.admanager.v1.IUser,
+          protos.google.ads.admanager.v1.IUpdateUserRequest | null | undefined,
+          {} | null | undefined
+        >
+      | undefined = callback
+      ? (error, response, options, rawResponse) => {
+          this._log.debug('updateUser response %j', response);
+          callback!(error, response, options, rawResponse); // We verified callback above.
+        }
+      : undefined;
+    return this.innerApiCalls
+      .updateUser(request, options, wrappedCallback)
+      ?.then(
+        ([response, options, rawResponse]: [
+          protos.google.ads.admanager.v1.IUser,
+          protos.google.ads.admanager.v1.IUpdateUserRequest | undefined,
+          {} | undefined,
+        ]) => {
+          this._log.debug('updateUser response %j', response);
+          return [response, options, rawResponse];
+        },
+      )
+      .catch((error: any) => {
+        if (
+          error &&
+          'statusDetails' in error &&
+          error.statusDetails instanceof Array
+        ) {
+          const protos = this._gaxModule.protobuf.Root.fromJSON(
+            jsonProtos,
+          ) as unknown as gax.protobuf.Type;
+          error.statusDetails = decodeAnyProtosInArray(
+            error.statusDetails,
+            protos,
+          );
+        }
+        throw error;
+      });
+  }
+  /**
+   * Batch updates `User` objects.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.parent
+   *   Required. The parent resource where `Users` will be updated.
+   *   Format: `networks/{network_code}`
+   *   The parent field in the UpdateUserRequest must match this
+   *   field.
+   * @param {number[]} request.requests
+   *   Required. The `User` objects to update.
+   *   A maximum of 100 objects can be updated in a batch.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing {@link protos.google.ads.admanager.v1.BatchUpdateUsersResponse|BatchUpdateUsersResponse}.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#regular-methods | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/user_service.batch_update_users.js</caption>
+   * region_tag:admanager_v1_generated_UserService_BatchUpdateUsers_async
+   */
+  batchUpdateUsers(
+    request?: protos.google.ads.admanager.v1.IBatchUpdateUsersRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      protos.google.ads.admanager.v1.IBatchUpdateUsersResponse,
+      protos.google.ads.admanager.v1.IBatchUpdateUsersRequest | undefined,
+      {} | undefined,
+    ]
+  >;
+  batchUpdateUsers(
+    request: protos.google.ads.admanager.v1.IBatchUpdateUsersRequest,
+    options: CallOptions,
+    callback: Callback<
+      protos.google.ads.admanager.v1.IBatchUpdateUsersResponse,
+      | protos.google.ads.admanager.v1.IBatchUpdateUsersRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  batchUpdateUsers(
+    request: protos.google.ads.admanager.v1.IBatchUpdateUsersRequest,
+    callback: Callback<
+      protos.google.ads.admanager.v1.IBatchUpdateUsersResponse,
+      | protos.google.ads.admanager.v1.IBatchUpdateUsersRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  batchUpdateUsers(
+    request?: protos.google.ads.admanager.v1.IBatchUpdateUsersRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | Callback<
+          protos.google.ads.admanager.v1.IBatchUpdateUsersResponse,
+          | protos.google.ads.admanager.v1.IBatchUpdateUsersRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      protos.google.ads.admanager.v1.IBatchUpdateUsersResponse,
+      | protos.google.ads.admanager.v1.IBatchUpdateUsersRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<
+    [
+      protos.google.ads.admanager.v1.IBatchUpdateUsersResponse,
+      protos.google.ads.admanager.v1.IBatchUpdateUsersRequest | undefined,
+      {} | undefined,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        parent: request.parent ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug('batchUpdateUsers request %j', request);
+    const wrappedCallback:
+      | Callback<
+          protos.google.ads.admanager.v1.IBatchUpdateUsersResponse,
+          | protos.google.ads.admanager.v1.IBatchUpdateUsersRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >
+      | undefined = callback
+      ? (error, response, options, rawResponse) => {
+          this._log.debug('batchUpdateUsers response %j', response);
+          callback!(error, response, options, rawResponse); // We verified callback above.
+        }
+      : undefined;
+    return this.innerApiCalls
+      .batchUpdateUsers(request, options, wrappedCallback)
+      ?.then(
+        ([response, options, rawResponse]: [
+          protos.google.ads.admanager.v1.IBatchUpdateUsersResponse,
+          protos.google.ads.admanager.v1.IBatchUpdateUsersRequest | undefined,
+          {} | undefined,
+        ]) => {
+          this._log.debug('batchUpdateUsers response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -705,6 +1574,327 @@ export class UserServiceClient {
       });
   }
 
+  /**
+   * Lists `User` objects.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.parent
+   *   Required. The parent, which owns this collection of Users.
+   *   Format: `networks/{network_code}`
+   * @param {number} [request.pageSize]
+   *   Optional. The maximum number of Users to return. The service may return
+   *   fewer than this value. If unspecified, at most 50 users will be returned.
+   *   The maximum value is 1000; values greater than 1000 will be coerced to
+   *   1000.
+   * @param {string} [request.pageToken]
+   *   Optional. A page token, received from a previous `ListUsers` call.
+   *   Provide this to retrieve the subsequent page.
+   *
+   *   When paginating, all other parameters provided to `ListUsers` must match
+   *   the call that provided the page token.
+   * @param {string} [request.filter]
+   *   Optional. Expression to filter the response.
+   *    See syntax details at
+   *    https://developers.google.com/ad-manager/api/beta/filters
+   *
+   *   Syntax summary: double-quoted `"..."` (never `'...'`) strings and RFC 3339
+   *   timestamps, full resource names on reference fields (for example, `order =
+   *   "networks/123/orders/456"`, not `*Id` or bare IDs), prefix or suffix `*`
+   *   wildcards with `=` (`displayName = "foo*"`), `:` for substring or
+   *   repeated-field matching, unquoted enums and booleans, uppercase
+   *   `AND`/`OR`/`NOT`, and standalone `IN(field, SET(v1, v2))` (not `field IN
+   *   (...)`).
+   *
+   *   **Filterable fields:**
+   *
+   *   * `active`
+   *   * `displayName`
+   *   * `email`
+   *   * `externalId`
+   *   * `name`
+   *   * `role`
+   *   * `serviceAccount`
+   *   * `userId`
+   * @param {string} [request.orderBy]
+   *   Optional. Expression to specify sorting order.
+   *   See syntax details at
+   *   https://developers.google.com/ad-manager/api/beta/filters#order
+   * @param {number} [request.skip]
+   *   Optional. Number of individual resources to skip while paginating.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is Array of {@link protos.google.ads.admanager.v1.User|User}.
+   *   The client library will perform auto-pagination by default: it will call the API as many
+   *   times as needed and will merge results from all the pages into this array.
+   *   Note that it can affect your quota.
+   *   We recommend using `listUsersAsync()`
+   *   method described below for async iteration which you can stop as needed.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#auto-pagination | documentation }
+   *   for more details and examples.
+   */
+  listUsers(
+    request?: protos.google.ads.admanager.v1.IListUsersRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      protos.google.ads.admanager.v1.IUser[],
+      protos.google.ads.admanager.v1.IListUsersRequest | null,
+      protos.google.ads.admanager.v1.IListUsersResponse,
+    ]
+  >;
+  listUsers(
+    request: protos.google.ads.admanager.v1.IListUsersRequest,
+    options: CallOptions,
+    callback: PaginationCallback<
+      protos.google.ads.admanager.v1.IListUsersRequest,
+      protos.google.ads.admanager.v1.IListUsersResponse | null | undefined,
+      protos.google.ads.admanager.v1.IUser
+    >,
+  ): void;
+  listUsers(
+    request: protos.google.ads.admanager.v1.IListUsersRequest,
+    callback: PaginationCallback<
+      protos.google.ads.admanager.v1.IListUsersRequest,
+      protos.google.ads.admanager.v1.IListUsersResponse | null | undefined,
+      protos.google.ads.admanager.v1.IUser
+    >,
+  ): void;
+  listUsers(
+    request?: protos.google.ads.admanager.v1.IListUsersRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | PaginationCallback<
+          protos.google.ads.admanager.v1.IListUsersRequest,
+          protos.google.ads.admanager.v1.IListUsersResponse | null | undefined,
+          protos.google.ads.admanager.v1.IUser
+        >,
+    callback?: PaginationCallback<
+      protos.google.ads.admanager.v1.IListUsersRequest,
+      protos.google.ads.admanager.v1.IListUsersResponse | null | undefined,
+      protos.google.ads.admanager.v1.IUser
+    >,
+  ): Promise<
+    [
+      protos.google.ads.admanager.v1.IUser[],
+      protos.google.ads.admanager.v1.IListUsersRequest | null,
+      protos.google.ads.admanager.v1.IListUsersResponse,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        parent: request.parent ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    const wrappedCallback:
+      | PaginationCallback<
+          protos.google.ads.admanager.v1.IListUsersRequest,
+          protos.google.ads.admanager.v1.IListUsersResponse | null | undefined,
+          protos.google.ads.admanager.v1.IUser
+        >
+      | undefined = callback
+      ? (error, values, nextPageRequest, rawResponse) => {
+          this._log.debug('listUsers values %j', values);
+          callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
+        }
+      : undefined;
+    this._log.debug('listUsers request %j', request);
+    return this.innerApiCalls
+      .listUsers(request, options, wrappedCallback)
+      ?.then(
+        ([response, input, output]: [
+          protos.google.ads.admanager.v1.IUser[],
+          protos.google.ads.admanager.v1.IListUsersRequest | null,
+          protos.google.ads.admanager.v1.IListUsersResponse,
+        ]) => {
+          this._log.debug('listUsers values %j', response);
+          return [response, input, output];
+        },
+      );
+  }
+
+  /**
+   * Equivalent to `listUsers`, but returns a NodeJS Stream object.
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.parent
+   *   Required. The parent, which owns this collection of Users.
+   *   Format: `networks/{network_code}`
+   * @param {number} [request.pageSize]
+   *   Optional. The maximum number of Users to return. The service may return
+   *   fewer than this value. If unspecified, at most 50 users will be returned.
+   *   The maximum value is 1000; values greater than 1000 will be coerced to
+   *   1000.
+   * @param {string} [request.pageToken]
+   *   Optional. A page token, received from a previous `ListUsers` call.
+   *   Provide this to retrieve the subsequent page.
+   *
+   *   When paginating, all other parameters provided to `ListUsers` must match
+   *   the call that provided the page token.
+   * @param {string} [request.filter]
+   *   Optional. Expression to filter the response.
+   *    See syntax details at
+   *    https://developers.google.com/ad-manager/api/beta/filters
+   *
+   *   Syntax summary: double-quoted `"..."` (never `'...'`) strings and RFC 3339
+   *   timestamps, full resource names on reference fields (for example, `order =
+   *   "networks/123/orders/456"`, not `*Id` or bare IDs), prefix or suffix `*`
+   *   wildcards with `=` (`displayName = "foo*"`), `:` for substring or
+   *   repeated-field matching, unquoted enums and booleans, uppercase
+   *   `AND`/`OR`/`NOT`, and standalone `IN(field, SET(v1, v2))` (not `field IN
+   *   (...)`).
+   *
+   *   **Filterable fields:**
+   *
+   *   * `active`
+   *   * `displayName`
+   *   * `email`
+   *   * `externalId`
+   *   * `name`
+   *   * `role`
+   *   * `serviceAccount`
+   *   * `userId`
+   * @param {string} [request.orderBy]
+   *   Optional. Expression to specify sorting order.
+   *   See syntax details at
+   *   https://developers.google.com/ad-manager/api/beta/filters#order
+   * @param {number} [request.skip]
+   *   Optional. Number of individual resources to skip while paginating.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Stream}
+   *   An object stream which emits an object representing {@link protos.google.ads.admanager.v1.User|User} on 'data' event.
+   *   The client library will perform auto-pagination by default: it will call the API as many
+   *   times as needed. Note that it can affect your quota.
+   *   We recommend using `listUsersAsync()`
+   *   method described below for async iteration which you can stop as needed.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#auto-pagination | documentation }
+   *   for more details and examples.
+   */
+  listUsersStream(
+    request?: protos.google.ads.admanager.v1.IListUsersRequest,
+    options?: CallOptions,
+  ): Transform {
+    request = request || {};
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        parent: request.parent ?? '',
+      });
+    const defaultCallSettings = this._defaults['listUsers'];
+    const callSettings = defaultCallSettings.merge(options);
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug('listUsers stream %j', request);
+    return this.descriptors.page.listUsers.createStream(
+      this.innerApiCalls.listUsers as GaxCall,
+      request,
+      callSettings,
+    );
+  }
+
+  /**
+   * Equivalent to `listUsers`, but returns an iterable object.
+   *
+   * `for`-`await`-`of` syntax is used with the iterable to get response elements on-demand.
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.parent
+   *   Required. The parent, which owns this collection of Users.
+   *   Format: `networks/{network_code}`
+   * @param {number} [request.pageSize]
+   *   Optional. The maximum number of Users to return. The service may return
+   *   fewer than this value. If unspecified, at most 50 users will be returned.
+   *   The maximum value is 1000; values greater than 1000 will be coerced to
+   *   1000.
+   * @param {string} [request.pageToken]
+   *   Optional. A page token, received from a previous `ListUsers` call.
+   *   Provide this to retrieve the subsequent page.
+   *
+   *   When paginating, all other parameters provided to `ListUsers` must match
+   *   the call that provided the page token.
+   * @param {string} [request.filter]
+   *   Optional. Expression to filter the response.
+   *    See syntax details at
+   *    https://developers.google.com/ad-manager/api/beta/filters
+   *
+   *   Syntax summary: double-quoted `"..."` (never `'...'`) strings and RFC 3339
+   *   timestamps, full resource names on reference fields (for example, `order =
+   *   "networks/123/orders/456"`, not `*Id` or bare IDs), prefix or suffix `*`
+   *   wildcards with `=` (`displayName = "foo*"`), `:` for substring or
+   *   repeated-field matching, unquoted enums and booleans, uppercase
+   *   `AND`/`OR`/`NOT`, and standalone `IN(field, SET(v1, v2))` (not `field IN
+   *   (...)`).
+   *
+   *   **Filterable fields:**
+   *
+   *   * `active`
+   *   * `displayName`
+   *   * `email`
+   *   * `externalId`
+   *   * `name`
+   *   * `role`
+   *   * `serviceAccount`
+   *   * `userId`
+   * @param {string} [request.orderBy]
+   *   Optional. Expression to specify sorting order.
+   *   See syntax details at
+   *   https://developers.google.com/ad-manager/api/beta/filters#order
+   * @param {number} [request.skip]
+   *   Optional. Number of individual resources to skip while paginating.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Object}
+   *   An iterable Object that allows {@link https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Iteration_protocols | async iteration }.
+   *   When you iterate the returned iterable, each element will be an object representing
+   *   {@link protos.google.ads.admanager.v1.User|User}. The API will be called under the hood as needed, once per the page,
+   *   so you can stop the iteration when you don't need more results.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#auto-pagination | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/user_service.list_users.js</caption>
+   * region_tag:admanager_v1_generated_UserService_ListUsers_async
+   */
+  listUsersAsync(
+    request?: protos.google.ads.admanager.v1.IListUsersRequest,
+    options?: CallOptions,
+  ): AsyncIterable<protos.google.ads.admanager.v1.IUser> {
+    request = request || {};
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        parent: request.parent ?? '',
+      });
+    const defaultCallSettings = this._defaults['listUsers'];
+    const callSettings = defaultCallSettings.merge(options);
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug('listUsers iterate %j', request);
+    return this.descriptors.page.listUsers.asyncIterate(
+      this.innerApiCalls['listUsers'] as GaxCall,
+      request as {},
+      callSettings,
+    ) as AsyncIterable<protos.google.ads.admanager.v1.IUser>;
+  }
   // --------------------
   // -- Path templates --
   // --------------------
@@ -757,6 +1947,44 @@ export class UserServiceClient {
    */
   matchAdBreakFromAdBreakName(adBreakName: string) {
     return this.pathTemplates.adBreakPathTemplate.match(adBreakName).ad_break;
+  }
+
+  /**
+   * Return a fully-qualified adCategory resource name string.
+   *
+   * @param {string} network_code
+   * @param {string} ad_category
+   * @returns {string} Resource name string.
+   */
+  adCategoryPath(networkCode: string, adCategory: string) {
+    return this.pathTemplates.adCategoryPathTemplate.render({
+      network_code: networkCode,
+      ad_category: adCategory,
+    });
+  }
+
+  /**
+   * Parse the network_code from AdCategory resource.
+   *
+   * @param {string} adCategoryName
+   *   A fully-qualified path representing AdCategory resource.
+   * @returns {string} A string representing the network_code.
+   */
+  matchNetworkCodeFromAdCategoryName(adCategoryName: string) {
+    return this.pathTemplates.adCategoryPathTemplate.match(adCategoryName)
+      .network_code;
+  }
+
+  /**
+   * Parse the ad_category from AdCategory resource.
+   *
+   * @param {string} adCategoryName
+   *   A fully-qualified path representing AdCategory resource.
+   * @returns {string} A string representing the ad_category.
+   */
+  matchAdCategoryFromAdCategoryName(adCategoryName: string) {
+    return this.pathTemplates.adCategoryPathTemplate.match(adCategoryName)
+      .ad_category;
   }
 
   /**
@@ -927,6 +2155,53 @@ export class UserServiceClient {
   }
 
   /**
+   * Return a fully-qualified allocationDeliveryProfile resource name string.
+   *
+   * @param {string} network_code
+   * @param {string} allocation_delivery_profile
+   * @returns {string} Resource name string.
+   */
+  allocationDeliveryProfilePath(
+    networkCode: string,
+    allocationDeliveryProfile: string,
+  ) {
+    return this.pathTemplates.allocationDeliveryProfilePathTemplate.render({
+      network_code: networkCode,
+      allocation_delivery_profile: allocationDeliveryProfile,
+    });
+  }
+
+  /**
+   * Parse the network_code from AllocationDeliveryProfile resource.
+   *
+   * @param {string} allocationDeliveryProfileName
+   *   A fully-qualified path representing AllocationDeliveryProfile resource.
+   * @returns {string} A string representing the network_code.
+   */
+  matchNetworkCodeFromAllocationDeliveryProfileName(
+    allocationDeliveryProfileName: string,
+  ) {
+    return this.pathTemplates.allocationDeliveryProfilePathTemplate.match(
+      allocationDeliveryProfileName,
+    ).network_code;
+  }
+
+  /**
+   * Parse the allocation_delivery_profile from AllocationDeliveryProfile resource.
+   *
+   * @param {string} allocationDeliveryProfileName
+   *   A fully-qualified path representing AllocationDeliveryProfile resource.
+   * @returns {string} A string representing the allocation_delivery_profile.
+   */
+  matchAllocationDeliveryProfileFromAllocationDeliveryProfileName(
+    allocationDeliveryProfileName: string,
+  ) {
+    return this.pathTemplates.allocationDeliveryProfilePathTemplate.match(
+      allocationDeliveryProfileName,
+    ).allocation_delivery_profile;
+  }
+
+  /**
    * Return a fully-qualified application resource name string.
    *
    * @param {string} network_code
@@ -962,6 +2237,42 @@ export class UserServiceClient {
   matchApplicationFromApplicationName(applicationName: string) {
     return this.pathTemplates.applicationPathTemplate.match(applicationName)
       .application;
+  }
+
+  /**
+   * Return a fully-qualified asset resource name string.
+   *
+   * @param {string} network_code
+   * @param {string} asset
+   * @returns {string} Resource name string.
+   */
+  assetPath(networkCode: string, asset: string) {
+    return this.pathTemplates.assetPathTemplate.render({
+      network_code: networkCode,
+      asset: asset,
+    });
+  }
+
+  /**
+   * Parse the network_code from Asset resource.
+   *
+   * @param {string} assetName
+   *   A fully-qualified path representing Asset resource.
+   * @returns {string} A string representing the network_code.
+   */
+  matchNetworkCodeFromAssetName(assetName: string) {
+    return this.pathTemplates.assetPathTemplate.match(assetName).network_code;
+  }
+
+  /**
+   * Parse the asset from Asset resource.
+   *
+   * @param {string} assetName
+   *   A fully-qualified path representing Asset resource.
+   * @returns {string} A string representing the asset.
+   */
+  matchAssetFromAssetName(assetName: string) {
+    return this.pathTemplates.assetPathTemplate.match(assetName).asset;
   }
 
   /**
@@ -1002,6 +2313,53 @@ export class UserServiceClient {
     return this.pathTemplates.audienceSegmentPathTemplate.match(
       audienceSegmentName,
     ).audience_segment;
+  }
+
+  /**
+   * Return a fully-qualified audienceSegmentCategory resource name string.
+   *
+   * @param {string} network_code
+   * @param {string} audience_segment_category
+   * @returns {string} Resource name string.
+   */
+  audienceSegmentCategoryPath(
+    networkCode: string,
+    audienceSegmentCategory: string,
+  ) {
+    return this.pathTemplates.audienceSegmentCategoryPathTemplate.render({
+      network_code: networkCode,
+      audience_segment_category: audienceSegmentCategory,
+    });
+  }
+
+  /**
+   * Parse the network_code from AudienceSegmentCategory resource.
+   *
+   * @param {string} audienceSegmentCategoryName
+   *   A fully-qualified path representing AudienceSegmentCategory resource.
+   * @returns {string} A string representing the network_code.
+   */
+  matchNetworkCodeFromAudienceSegmentCategoryName(
+    audienceSegmentCategoryName: string,
+  ) {
+    return this.pathTemplates.audienceSegmentCategoryPathTemplate.match(
+      audienceSegmentCategoryName,
+    ).network_code;
+  }
+
+  /**
+   * Parse the audience_segment_category from AudienceSegmentCategory resource.
+   *
+   * @param {string} audienceSegmentCategoryName
+   *   A fully-qualified path representing AudienceSegmentCategory resource.
+   * @returns {string} A string representing the audience_segment_category.
+   */
+  matchAudienceSegmentCategoryFromAudienceSegmentCategoryName(
+    audienceSegmentCategoryName: string,
+  ) {
+    return this.pathTemplates.audienceSegmentCategoryPathTemplate.match(
+      audienceSegmentCategoryName,
+    ).audience_segment_category;
   }
 
   /**
@@ -1195,6 +2553,44 @@ export class UserServiceClient {
   matchCdnConfigFromCdnConfigName(cdnConfigName: string) {
     return this.pathTemplates.cdnConfigPathTemplate.match(cdnConfigName)
       .cdn_config;
+  }
+
+  /**
+   * Return a fully-qualified changeEvent resource name string.
+   *
+   * @param {string} network_code
+   * @param {string} change_event
+   * @returns {string} Resource name string.
+   */
+  changeEventPath(networkCode: string, changeEvent: string) {
+    return this.pathTemplates.changeEventPathTemplate.render({
+      network_code: networkCode,
+      change_event: changeEvent,
+    });
+  }
+
+  /**
+   * Parse the network_code from ChangeEvent resource.
+   *
+   * @param {string} changeEventName
+   *   A fully-qualified path representing ChangeEvent resource.
+   * @returns {string} A string representing the network_code.
+   */
+  matchNetworkCodeFromChangeEventName(changeEventName: string) {
+    return this.pathTemplates.changeEventPathTemplate.match(changeEventName)
+      .network_code;
+  }
+
+  /**
+   * Parse the change_event from ChangeEvent resource.
+   *
+   * @param {string} changeEventName
+   *   A fully-qualified path representing ChangeEvent resource.
+   * @returns {string} A string representing the change_event.
+   */
+  matchChangeEventFromChangeEventName(changeEventName: string) {
+    return this.pathTemplates.changeEventPathTemplate.match(changeEventName)
+      .change_event;
   }
 
   /**
@@ -2103,6 +3499,48 @@ export class UserServiceClient {
   }
 
   /**
+   * Return a fully-qualified forecastAdjustment resource name string.
+   *
+   * @param {string} network_code
+   * @param {string} forecast_adjustment
+   * @returns {string} Resource name string.
+   */
+  forecastAdjustmentPath(networkCode: string, forecastAdjustment: string) {
+    return this.pathTemplates.forecastAdjustmentPathTemplate.render({
+      network_code: networkCode,
+      forecast_adjustment: forecastAdjustment,
+    });
+  }
+
+  /**
+   * Parse the network_code from ForecastAdjustment resource.
+   *
+   * @param {string} forecastAdjustmentName
+   *   A fully-qualified path representing ForecastAdjustment resource.
+   * @returns {string} A string representing the network_code.
+   */
+  matchNetworkCodeFromForecastAdjustmentName(forecastAdjustmentName: string) {
+    return this.pathTemplates.forecastAdjustmentPathTemplate.match(
+      forecastAdjustmentName,
+    ).network_code;
+  }
+
+  /**
+   * Parse the forecast_adjustment from ForecastAdjustment resource.
+   *
+   * @param {string} forecastAdjustmentName
+   *   A fully-qualified path representing ForecastAdjustment resource.
+   * @returns {string} A string representing the forecast_adjustment.
+   */
+  matchForecastAdjustmentFromForecastAdjustmentName(
+    forecastAdjustmentName: string,
+  ) {
+    return this.pathTemplates.forecastAdjustmentPathTemplate.match(
+      forecastAdjustmentName,
+    ).forecast_adjustment;
+  }
+
+  /**
    * Return a fully-qualified geoTarget resource name string.
    *
    * @param {string} network_code
@@ -2138,6 +3576,44 @@ export class UserServiceClient {
   matchGeoTargetFromGeoTargetName(geoTargetName: string) {
     return this.pathTemplates.geoTargetPathTemplate.match(geoTargetName)
       .geo_target;
+  }
+
+  /**
+   * Return a fully-qualified inventoryUrl resource name string.
+   *
+   * @param {string} network_code
+   * @param {string} inventory_url
+   * @returns {string} Resource name string.
+   */
+  inventoryUrlPath(networkCode: string, inventoryUrl: string) {
+    return this.pathTemplates.inventoryUrlPathTemplate.render({
+      network_code: networkCode,
+      inventory_url: inventoryUrl,
+    });
+  }
+
+  /**
+   * Parse the network_code from InventoryUrl resource.
+   *
+   * @param {string} inventoryUrlName
+   *   A fully-qualified path representing InventoryUrl resource.
+   * @returns {string} A string representing the network_code.
+   */
+  matchNetworkCodeFromInventoryUrlName(inventoryUrlName: string) {
+    return this.pathTemplates.inventoryUrlPathTemplate.match(inventoryUrlName)
+      .network_code;
+  }
+
+  /**
+   * Parse the inventory_url from InventoryUrl resource.
+   *
+   * @param {string} inventoryUrlName
+   *   A fully-qualified path representing InventoryUrl resource.
+   * @returns {string} A string representing the inventory_url.
+   */
+  matchInventoryUrlFromInventoryUrlName(inventoryUrlName: string) {
+    return this.pathTemplates.inventoryUrlPathTemplate.match(inventoryUrlName)
+      .inventory_url;
   }
 
   /**
@@ -2212,6 +3688,111 @@ export class UserServiceClient {
   matchLineItemFromLineItemName(lineItemName: string) {
     return this.pathTemplates.lineItemPathTemplate.match(lineItemName)
       .line_item;
+  }
+
+  /**
+   * Return a fully-qualified lineItemCreativeAssociation resource name string.
+   *
+   * @param {string} network_code
+   * @param {string} line_item
+   * @param {string} creative
+   * @returns {string} Resource name string.
+   */
+  lineItemCreativeAssociationPath(
+    networkCode: string,
+    lineItem: string,
+    creative: string,
+  ) {
+    return this.pathTemplates.lineItemCreativeAssociationPathTemplate.render({
+      network_code: networkCode,
+      line_item: lineItem,
+      creative: creative,
+    });
+  }
+
+  /**
+   * Parse the network_code from LineItemCreativeAssociation resource.
+   *
+   * @param {string} lineItemCreativeAssociationName
+   *   A fully-qualified path representing LineItemCreativeAssociation resource.
+   * @returns {string} A string representing the network_code.
+   */
+  matchNetworkCodeFromLineItemCreativeAssociationName(
+    lineItemCreativeAssociationName: string,
+  ) {
+    return this.pathTemplates.lineItemCreativeAssociationPathTemplate.match(
+      lineItemCreativeAssociationName,
+    ).network_code;
+  }
+
+  /**
+   * Parse the line_item from LineItemCreativeAssociation resource.
+   *
+   * @param {string} lineItemCreativeAssociationName
+   *   A fully-qualified path representing LineItemCreativeAssociation resource.
+   * @returns {string} A string representing the line_item.
+   */
+  matchLineItemFromLineItemCreativeAssociationName(
+    lineItemCreativeAssociationName: string,
+  ) {
+    return this.pathTemplates.lineItemCreativeAssociationPathTemplate.match(
+      lineItemCreativeAssociationName,
+    ).line_item;
+  }
+
+  /**
+   * Parse the creative from LineItemCreativeAssociation resource.
+   *
+   * @param {string} lineItemCreativeAssociationName
+   *   A fully-qualified path representing LineItemCreativeAssociation resource.
+   * @returns {string} A string representing the creative.
+   */
+  matchCreativeFromLineItemCreativeAssociationName(
+    lineItemCreativeAssociationName: string,
+  ) {
+    return this.pathTemplates.lineItemCreativeAssociationPathTemplate.match(
+      lineItemCreativeAssociationName,
+    ).creative;
+  }
+
+  /**
+   * Return a fully-qualified lineItemTemplate resource name string.
+   *
+   * @param {string} network_code
+   * @param {string} line_item_template
+   * @returns {string} Resource name string.
+   */
+  lineItemTemplatePath(networkCode: string, lineItemTemplate: string) {
+    return this.pathTemplates.lineItemTemplatePathTemplate.render({
+      network_code: networkCode,
+      line_item_template: lineItemTemplate,
+    });
+  }
+
+  /**
+   * Parse the network_code from LineItemTemplate resource.
+   *
+   * @param {string} lineItemTemplateName
+   *   A fully-qualified path representing LineItemTemplate resource.
+   * @returns {string} A string representing the network_code.
+   */
+  matchNetworkCodeFromLineItemTemplateName(lineItemTemplateName: string) {
+    return this.pathTemplates.lineItemTemplatePathTemplate.match(
+      lineItemTemplateName,
+    ).network_code;
+  }
+
+  /**
+   * Parse the line_item_template from LineItemTemplate resource.
+   *
+   * @param {string} lineItemTemplateName
+   *   A fully-qualified path representing LineItemTemplate resource.
+   * @returns {string} A string representing the line_item_template.
+   */
+  matchLineItemTemplateFromLineItemTemplateName(lineItemTemplateName: string) {
+    return this.pathTemplates.lineItemTemplatePathTemplate.match(
+      lineItemTemplateName,
+    ).line_item_template;
   }
 
   /**
@@ -2835,6 +4416,43 @@ export class UserServiceClient {
   }
 
   /**
+   * Return a fully-qualified proposal resource name string.
+   *
+   * @param {string} network_code
+   * @param {string} proposal
+   * @returns {string} Resource name string.
+   */
+  proposalPath(networkCode: string, proposal: string) {
+    return this.pathTemplates.proposalPathTemplate.render({
+      network_code: networkCode,
+      proposal: proposal,
+    });
+  }
+
+  /**
+   * Parse the network_code from Proposal resource.
+   *
+   * @param {string} proposalName
+   *   A fully-qualified path representing Proposal resource.
+   * @returns {string} A string representing the network_code.
+   */
+  matchNetworkCodeFromProposalName(proposalName: string) {
+    return this.pathTemplates.proposalPathTemplate.match(proposalName)
+      .network_code;
+  }
+
+  /**
+   * Parse the proposal from Proposal resource.
+   *
+   * @param {string} proposalName
+   *   A fully-qualified path representing Proposal resource.
+   * @returns {string} A string representing the proposal.
+   */
+  matchProposalFromProposalName(proposalName: string) {
+    return this.pathTemplates.proposalPathTemplate.match(proposalName).proposal;
+  }
+
+  /**
    * Return a fully-qualified report resource name string.
    *
    * @param {string} network_code
@@ -3219,6 +4837,53 @@ export class UserServiceClient {
   }
 
   /**
+   * Return a fully-qualified trafficForecastSegment resource name string.
+   *
+   * @param {string} network_code
+   * @param {string} traffic_forecast_segment
+   * @returns {string} Resource name string.
+   */
+  trafficForecastSegmentPath(
+    networkCode: string,
+    trafficForecastSegment: string,
+  ) {
+    return this.pathTemplates.trafficForecastSegmentPathTemplate.render({
+      network_code: networkCode,
+      traffic_forecast_segment: trafficForecastSegment,
+    });
+  }
+
+  /**
+   * Parse the network_code from TrafficForecastSegment resource.
+   *
+   * @param {string} trafficForecastSegmentName
+   *   A fully-qualified path representing TrafficForecastSegment resource.
+   * @returns {string} A string representing the network_code.
+   */
+  matchNetworkCodeFromTrafficForecastSegmentName(
+    trafficForecastSegmentName: string,
+  ) {
+    return this.pathTemplates.trafficForecastSegmentPathTemplate.match(
+      trafficForecastSegmentName,
+    ).network_code;
+  }
+
+  /**
+   * Parse the traffic_forecast_segment from TrafficForecastSegment resource.
+   *
+   * @param {string} trafficForecastSegmentName
+   *   A fully-qualified path representing TrafficForecastSegment resource.
+   * @returns {string} A string representing the traffic_forecast_segment.
+   */
+  matchTrafficForecastSegmentFromTrafficForecastSegmentName(
+    trafficForecastSegmentName: string,
+  ) {
+    return this.pathTemplates.trafficForecastSegmentPathTemplate.match(
+      trafficForecastSegmentName,
+    ).traffic_forecast_segment;
+  }
+
+  /**
    * Return a fully-qualified user resource name string.
    *
    * @param {string} network_code
@@ -3332,6 +4997,82 @@ export class UserServiceClient {
   matchWebPropertyFromWebPropertyName(webPropertyName: string) {
     return this.pathTemplates.webPropertyPathTemplate.match(webPropertyName)
       .web_property;
+  }
+
+  /**
+   * Return a fully-qualified yieldGroup resource name string.
+   *
+   * @param {string} network_code
+   * @param {string} yield_group
+   * @returns {string} Resource name string.
+   */
+  yieldGroupPath(networkCode: string, yieldGroup: string) {
+    return this.pathTemplates.yieldGroupPathTemplate.render({
+      network_code: networkCode,
+      yield_group: yieldGroup,
+    });
+  }
+
+  /**
+   * Parse the network_code from YieldGroup resource.
+   *
+   * @param {string} yieldGroupName
+   *   A fully-qualified path representing YieldGroup resource.
+   * @returns {string} A string representing the network_code.
+   */
+  matchNetworkCodeFromYieldGroupName(yieldGroupName: string) {
+    return this.pathTemplates.yieldGroupPathTemplate.match(yieldGroupName)
+      .network_code;
+  }
+
+  /**
+   * Parse the yield_group from YieldGroup resource.
+   *
+   * @param {string} yieldGroupName
+   *   A fully-qualified path representing YieldGroup resource.
+   * @returns {string} A string representing the yield_group.
+   */
+  matchYieldGroupFromYieldGroupName(yieldGroupName: string) {
+    return this.pathTemplates.yieldGroupPathTemplate.match(yieldGroupName)
+      .yield_group;
+  }
+
+  /**
+   * Return a fully-qualified yieldPartner resource name string.
+   *
+   * @param {string} network_code
+   * @param {string} yield_partner
+   * @returns {string} Resource name string.
+   */
+  yieldPartnerPath(networkCode: string, yieldPartner: string) {
+    return this.pathTemplates.yieldPartnerPathTemplate.render({
+      network_code: networkCode,
+      yield_partner: yieldPartner,
+    });
+  }
+
+  /**
+   * Parse the network_code from YieldPartner resource.
+   *
+   * @param {string} yieldPartnerName
+   *   A fully-qualified path representing YieldPartner resource.
+   * @returns {string} A string representing the network_code.
+   */
+  matchNetworkCodeFromYieldPartnerName(yieldPartnerName: string) {
+    return this.pathTemplates.yieldPartnerPathTemplate.match(yieldPartnerName)
+      .network_code;
+  }
+
+  /**
+   * Parse the yield_partner from YieldPartner resource.
+   *
+   * @param {string} yieldPartnerName
+   *   A fully-qualified path representing YieldPartner resource.
+   * @returns {string} A string representing the yield_partner.
+   */
+  matchYieldPartnerFromYieldPartnerName(yieldPartnerName: string) {
+    return this.pathTemplates.yieldPartnerPathTemplate.match(yieldPartnerName)
+      .yield_partner;
   }
 
   /**
