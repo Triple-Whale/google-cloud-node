@@ -693,6 +693,7 @@ export class Subscriber extends EventEmitter {
   maxBytes: number;
   useLegacyFlowControl: boolean;
   isOpen: boolean;
+  isPaused = false;
   maxExtensionTime: Duration;
   private _acks!: AckQueue;
   private _histogram: Histogram;
@@ -1011,6 +1012,8 @@ export class Subscriber extends EventEmitter {
         this._inventory.on('empty', r);
       });
 
+      this._inventory.nackUndelivered();
+
       await this.#awaitTimeoutAndCheck(emptyPromise, waitTimeout);
     }
 
@@ -1190,7 +1193,15 @@ export class Subscriber extends EventEmitter {
 
     this._inventory
       .on('full', () => this._stream.pause())
-      .on('free', () => this._stream.resume());
+      .on('free', () => {
+        if (!this.isPaused && !this._inventory.isFull()) {
+          this._stream.resume();
+        }
+      });
+
+    if (this.isPaused) {
+      this._stream.pause();
+    }
 
     this._stream.start().catch(err => {
       this.emit('error', err);
@@ -1198,6 +1209,23 @@ export class Subscriber extends EventEmitter {
     });
 
     this.isOpen = true;
+  }
+
+  pause(): void {
+    this.isPaused = true;
+    if (this.isOpen) {
+      this._stream.pause();
+    }
+  }
+
+  resume(): void {
+    this.isPaused = false;
+    if (this.isOpen) {
+      this._inventory.resume();
+      if (!this._inventory.isFull()) {
+        this._stream.resume();
+      }
+    }
   }
 
   /**

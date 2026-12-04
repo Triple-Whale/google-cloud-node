@@ -80,7 +80,7 @@ class FakeMessage {
   dispatched() {
     this._dispatched = true;
   }
-  get isDispatched() {
+  isDispatched() {
     return this._dispatched;
   }
   get handledPromise() {
@@ -633,11 +633,15 @@ describe('LeaseManager', () => {
 
       leaseManager.setOptions({allowExcessMessages: false, maxBytes: 50});
       leaseManager.on('free', free);
-      subscriber.on('message', message => received.push(message));
+      subscriber.on('message', message => {
+        received.push(message);
+        if (message === active) {
+          leaseManager.remove(message);
+        }
+      });
 
       leaseManager.add(active as {} as Message);
       leaseManager.add(pending);
-      leaseManager.remove(active as {} as Message);
 
       setImmediate(() => {
         assert.deepStrictEqual(received, [active, pending]);
@@ -657,13 +661,15 @@ describe('LeaseManager', () => {
 
       leaseManager.setOptions({allowExcessMessages: false, maxMessages: 1});
       leaseManager.on('free', free);
-      subscriber.on('message', message => received.push(message));
+      subscriber.on('message', message => {
+        received.push(message);
+        leaseManager.remove(message);
+      });
       leaseManager.add(active);
       leaseManager.add(pending);
       leaseManager.setOptions({allowExcessMessages: false, maxMessages: 2});
 
       leaseManager.remove(pending);
-      leaseManager.remove(active);
 
       setImmediate(() => {
         assert.deepStrictEqual(received, [active]);
@@ -699,6 +705,103 @@ describe('LeaseManager', () => {
       clock.tick(subscriber.ackDeadline * 1000 * 2);
 
       assert.strictEqual(stub.callCount, 0);
+    });
+  });
+
+  describe('delivery pause', () => {
+    const tick = () => new Promise<void>(resolve => setImmediate(resolve));
+
+    it('holds queued callbacks in order when the first callback pauses', async () => {
+      const messages = Array.from(
+        {length: 3},
+        () => new FakeMessage() as {} as Message,
+      );
+      const received: Message[] = [];
+      subscriber.on('message', message => {
+        received.push(message);
+        subscriber.isPaused = true;
+      });
+      messages.forEach(message => leaseManager.add(message));
+      await tick();
+      assert.deepStrictEqual(received, messages.slice(0, 1));
+      assert.strictEqual(leaseManager.size, 3);
+      for (let i = 2; i <= 3; i++) {
+        subscriber.isPaused = false;
+        leaseManager.resume();
+        leaseManager.resume();
+        await tick();
+        assert.deepStrictEqual(received, messages.slice(0, i));
+      }
+    });
+
+    it('keeps leasing undelivered messages while paused', async () => {
+      subscriber.isPaused = true;
+      const message = new FakeMessage() as {} as Message;
+      const extend = sandbox.spy(message, 'modAck');
+      leaseManager.add(message);
+      await tick();
+      assert.strictEqual(message.isDispatched(), false);
+      getLMInternals(leaseManager)._extendDeadlines();
+      assert.strictEqual(extend.calledOnce, true);
+      assert.strictEqual(leaseManager.size, 1);
+    });
+
+    it('preserves excess-message limits across pause and resume', async () => {
+      subscriber.isPaused = true;
+      leaseManager.setOptions({maxMessages: 1, allowExcessMessages: false});
+      const messages = Array.from(
+        {length: 3},
+        () => new FakeMessage() as {} as Message,
+      );
+      const received: Message[] = [];
+      subscriber.on('message', message => received.push(message));
+      messages.forEach(message => leaseManager.add(message));
+      subscriber.isPaused = false;
+      leaseManager.resume();
+      await tick();
+      assert.deepStrictEqual(received, messages.slice(0, 1));
+      subscriber.isPaused = true;
+      leaseManager.remove(messages[0]);
+      await tick();
+      assert.deepStrictEqual(received, messages.slice(0, 1));
+      subscriber.isPaused = false;
+      leaseManager.resume();
+      await tick();
+      assert.deepStrictEqual(received, messages.slice(0, 2));
+    });
+
+    it('does not deliver messages removed or cleared while paused', async () => {
+      subscriber.isPaused = true;
+      const received: Message[] = [];
+      subscriber.on('message', message => received.push(message));
+      const removed = new FakeMessage() as {} as Message;
+      leaseManager.add(removed);
+      leaseManager.remove(removed);
+      leaseManager.add(new FakeMessage() as {} as Message);
+      leaseManager.clear();
+      subscriber.isPaused = false;
+      leaseManager.resume();
+      await tick();
+      assert.deepStrictEqual(received, []);
+    });
+
+    it('nacks only undelivered messages during shutdown', async () => {
+      const delivered = Object.assign(new FakeMessage(), {nack: sandbox.spy()});
+      const queued = Object.assign(new FakeMessage(), {nack: sandbox.spy()});
+      subscriber.on('message', () => {
+        subscriber.isPaused = true;
+      });
+      leaseManager.add(delivered as {} as Message);
+      leaseManager.add(queued as {} as Message);
+      await tick();
+      subscriber.isOpen = false;
+      leaseManager.nackUndelivered();
+      assert.strictEqual(delivered.nack.called, false);
+      assert.strictEqual(queued.nack.calledOnce, true);
+      subscriber.isPaused = false;
+      leaseManager.resume();
+      await tick();
+      assert.strictEqual(queued.isDispatched(), false);
     });
   });
 

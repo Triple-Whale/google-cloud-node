@@ -967,6 +967,23 @@ export class Subscription extends EventEmitter {
   }
 
   /**
+   * Pauses message delivery while continuing acknowledgements and lease extension.
+   * Already received messages remain in inventory until delivery resumes or the
+   * subscription closes. This may also be called before adding a message listener.
+   */
+  pause(): void {
+    this._subscriber.pause();
+  }
+
+  /**
+   * Resumes message delivery, subject to the subscription's flow-control limits.
+   * This does not reopen a closed subscription.
+   */
+  resume(): void {
+    this._subscriber.resume();
+  }
+
+  /**
    * @typedef {array} SeekResponse
    * @property {object} 0 The full API response.
    */
