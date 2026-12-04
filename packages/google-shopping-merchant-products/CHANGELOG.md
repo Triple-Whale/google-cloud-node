@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.14.0](https://github.com/googleapis/google-cloud-node/compare/products-v0.13.0...products-v0.14.0) (2026-12-03)
+
+
+### ⚠ BREAKING CHANGES
+
+* **merchantapi:** remove discontinued Merchant API v1beta ([#9850](https://github.com/googleapis/google-cloud-node/issues/9850))
+
+### Features
+
+* **merchantapi:** Remove discontinued Merchant API v1beta ([#9850](https://github.com/googleapis/google-cloud-node/issues/9850)) ([433ca86](https://github.com/googleapis/google-cloud-node/commit/433ca868b43c5cb40be11c9104268f860272c296))
+
+## [0.13.0](https://github.com/googleapis/google-cloud-node/compare/products-v0.12.0...products-v0.13.0) (2026-10-08)
+
+
+### Features
+
+* Update API sources and regenerate ([#9554](https://github.com/googleapis/google-cloud-node/issues/9554)) ([8b6837a](https://github.com/googleapis/google-cloud-node/commit/8b6837a9757cc8bb281e0611b173cb19b58d4ac5))
+
 ## [0.12.0](https://github.com/googleapis/google-cloud-node/compare/products-v0.11.1...products-v0.12.0) (2026-10-03)
 
 

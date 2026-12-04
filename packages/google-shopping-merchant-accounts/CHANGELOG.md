@@ -1,5 +1,23 @@
 # Changelog
 
+## [5.0.0](https://github.com/googleapis/google-cloud-node/compare/accounts-v4.1.0...accounts-v5.0.0) (2026-12-03)
+
+
+### ⚠ BREAKING CHANGES
+
+* **merchantapi:** remove discontinued Merchant API v1beta ([#9850](https://github.com/googleapis/google-cloud-node/issues/9850))
+
+### Features
+
+* **merchantapi:** Remove discontinued Merchant API v1beta ([#9850](https://github.com/googleapis/google-cloud-node/issues/9850)) ([433ca86](https://github.com/googleapis/google-cloud-node/commit/433ca868b43c5cb40be11c9104268f860272c296))
+
+## [4.1.0](https://github.com/googleapis/google-cloud-node/compare/accounts-v4.0.1...accounts-v4.1.0) (2026-10-08)
+
+
+### Features
+
+* Update API sources and regenerate ([#9554](https://github.com/googleapis/google-cloud-node/issues/9554)) ([8b6837a](https://github.com/googleapis/google-cloud-node/commit/8b6837a9757cc8bb281e0611b173cb19b58d4ac5))
+
 ## [4.0.1](https://github.com/googleapis/google-cloud-node/compare/accounts-v4.0.0...accounts-v4.0.1) (2026-09-28)
 
 

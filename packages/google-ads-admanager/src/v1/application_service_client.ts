@@ -211,6 +211,9 @@ export class ApplicationServiceClient {
       adBreakPathTemplate: new this._gaxModule.PathTemplate(
         'networks/{network_code}/liveStreamEventsByAssetKey/{asset_key}/adBreaks/{ad_break}',
       ),
+      adCategoryPathTemplate: new this._gaxModule.PathTemplate(
+        'networks/{network_code}/adCategories/{ad_category}',
+      ),
       adReviewCenterAdPathTemplate: new this._gaxModule.PathTemplate(
         'networks/{network_code}/webProperties/{web_property_code}/adReviewCenterAds/{ad_review_center_ad}',
       ),
@@ -223,11 +226,20 @@ export class ApplicationServiceClient {
       adUnitPathTemplate: new this._gaxModule.PathTemplate(
         'networks/{network_code}/adUnits/{ad_unit}',
       ),
+      allocationDeliveryProfilePathTemplate: new this._gaxModule.PathTemplate(
+        'networks/{network_code}/allocationDeliveryProfiles/{allocation_delivery_profile}',
+      ),
       applicationPathTemplate: new this._gaxModule.PathTemplate(
         'networks/{network_code}/applications/{application}',
       ),
+      assetPathTemplate: new this._gaxModule.PathTemplate(
+        'networks/{network_code}/assets/{asset}',
+      ),
       audienceSegmentPathTemplate: new this._gaxModule.PathTemplate(
         'networks/{network_code}/audienceSegments/{audience_segment}',
+      ),
+      audienceSegmentCategoryPathTemplate: new this._gaxModule.PathTemplate(
+        'networks/{network_code}/audienceSegmentCategories/{audience_segment_category}',
       ),
       bandwidthGroupPathTemplate: new this._gaxModule.PathTemplate(
         'networks/{network_code}/bandwidthGroups/{bandwidth_group}',
@@ -243,6 +255,9 @@ export class ApplicationServiceClient {
       ),
       cdnConfigPathTemplate: new this._gaxModule.PathTemplate(
         'networks/{network_code}/cdnConfigs/{cdn_config}',
+      ),
+      changeEventPathTemplate: new this._gaxModule.PathTemplate(
+        'networks/{network_code}/changeEvents/{change_event}',
       ),
       childPublisherPathTemplate: new this._gaxModule.PathTemplate(
         'networks/{network_code}/childPublishers/{child_publisher}',
@@ -314,14 +329,26 @@ export class ApplicationServiceClient {
       entitySignalsMappingPathTemplate: new this._gaxModule.PathTemplate(
         'networks/{network_code}/entitySignalsMappings/{entity_signals_mapping}',
       ),
+      forecastAdjustmentPathTemplate: new this._gaxModule.PathTemplate(
+        'networks/{network_code}/forecastAdjustments/{forecast_adjustment}',
+      ),
       geoTargetPathTemplate: new this._gaxModule.PathTemplate(
         'networks/{network_code}/geoTargets/{geo_target}',
+      ),
+      inventoryUrlPathTemplate: new this._gaxModule.PathTemplate(
+        'networks/{network_code}/inventoryUrls/{inventory_url}',
       ),
       labelPathTemplate: new this._gaxModule.PathTemplate(
         'networks/{network_code}/labels/{label}',
       ),
       lineItemPathTemplate: new this._gaxModule.PathTemplate(
         'networks/{network_code}/lineItems/{line_item}',
+      ),
+      lineItemCreativeAssociationPathTemplate: new this._gaxModule.PathTemplate(
+        'networks/{network_code}/lineItems/{line_item}/creatives/{creative}',
+      ),
+      lineItemTemplatePathTemplate: new this._gaxModule.PathTemplate(
+        'networks/{network_code}/lineItemTemplates/{line_item_template}',
       ),
       linkedDevicePathTemplate: new this._gaxModule.PathTemplate(
         'networks/{network_code}/linkedDevices/{linked_device}',
@@ -371,6 +398,9 @@ export class ApplicationServiceClient {
       programmaticBuyerPathTemplate: new this._gaxModule.PathTemplate(
         'networks/{network_code}/programmaticBuyers/{programmatic_buyer}',
       ),
+      proposalPathTemplate: new this._gaxModule.PathTemplate(
+        'networks/{network_code}/proposals/{proposal}',
+      ),
       reportPathTemplate: new this._gaxModule.PathTemplate(
         'networks/{network_code}/reports/{report}',
       ),
@@ -401,6 +431,9 @@ export class ApplicationServiceClient {
       thirdPartyCompanyPathTemplate: new this._gaxModule.PathTemplate(
         'networks/{network_code}/thirdPartyCompanies/{third_party_company}',
       ),
+      trafficForecastSegmentPathTemplate: new this._gaxModule.PathTemplate(
+        'networks/{network_code}/trafficForecastSegments/{traffic_forecast_segment}',
+      ),
       userPathTemplate: new this._gaxModule.PathTemplate(
         'networks/{network_code}/users/{user}',
       ),
@@ -409,6 +442,12 @@ export class ApplicationServiceClient {
       ),
       webPropertyPathTemplate: new this._gaxModule.PathTemplate(
         'networks/{network_code}/webProperties/{web_property}',
+      ),
+      yieldGroupPathTemplate: new this._gaxModule.PathTemplate(
+        'networks/{network_code}/yieldGroups/{yield_group}',
+      ),
+      yieldPartnerPathTemplate: new this._gaxModule.PathTemplate(
+        'networks/{network_code}/yieldPartners/{yield_partner}',
       ),
     };
 
@@ -683,7 +722,7 @@ export class ApplicationServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getApplication request %j', request);
+    this._log.debug('getApplication request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.ads.admanager.v1.IApplication,
@@ -694,7 +733,7 @@ export class ApplicationServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getApplication response %j', response);
+          this._log.debug('getApplication response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -706,7 +745,7 @@ export class ApplicationServiceClient {
           protos.google.ads.admanager.v1.IGetApplicationRequest | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('getApplication response %j', response);
+          this._log.debug('getApplication response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -820,7 +859,7 @@ export class ApplicationServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('createApplication request %j', request);
+    this._log.debug('createApplication request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.ads.admanager.v1.IApplication,
@@ -831,7 +870,7 @@ export class ApplicationServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('createApplication response %j', response);
+          this._log.debug('createApplication response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -843,7 +882,7 @@ export class ApplicationServiceClient {
           protos.google.ads.admanager.v1.ICreateApplicationRequest | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('createApplication response %j', response);
+          this._log.debug('createApplication response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -965,7 +1004,7 @@ export class ApplicationServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('batchCreateApplications request %j', request);
+    this._log.debug('batchCreateApplications request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.ads.admanager.v1.IBatchCreateApplicationsResponse,
@@ -976,7 +1015,7 @@ export class ApplicationServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('batchCreateApplications response %j', response);
+          this._log.debug('batchCreateApplications response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -991,7 +1030,7 @@ export class ApplicationServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('batchCreateApplications response %j', response);
+          this._log.debug('batchCreateApplications response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -1106,7 +1145,7 @@ export class ApplicationServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('updateApplication request %j', request);
+    this._log.debug('updateApplication request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.ads.admanager.v1.IApplication,
@@ -1117,7 +1156,7 @@ export class ApplicationServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('updateApplication response %j', response);
+          this._log.debug('updateApplication response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -1129,7 +1168,7 @@ export class ApplicationServiceClient {
           protos.google.ads.admanager.v1.IUpdateApplicationRequest | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('updateApplication response %j', response);
+          this._log.debug('updateApplication response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -1251,7 +1290,7 @@ export class ApplicationServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('batchUpdateApplications request %j', request);
+    this._log.debug('batchUpdateApplications request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.ads.admanager.v1.IBatchUpdateApplicationsResponse,
@@ -1262,7 +1301,7 @@ export class ApplicationServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('batchUpdateApplications response %j', response);
+          this._log.debug('batchUpdateApplications response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -1277,7 +1316,7 @@ export class ApplicationServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('batchUpdateApplications response %j', response);
+          this._log.debug('batchUpdateApplications response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -1397,7 +1436,7 @@ export class ApplicationServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('batchArchiveApplications request %j', request);
+    this._log.debug('batchArchiveApplications request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.ads.admanager.v1.IBatchArchiveApplicationsResponse,
@@ -1408,7 +1447,7 @@ export class ApplicationServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('batchArchiveApplications response %j', response);
+          this._log.debug('batchArchiveApplications response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -1423,7 +1462,7 @@ export class ApplicationServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('batchArchiveApplications response %j', response);
+          this._log.debug('batchArchiveApplications response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -1543,7 +1582,7 @@ export class ApplicationServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('batchUnarchiveApplications request %j', request);
+    this._log.debug('batchUnarchiveApplications request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.ads.admanager.v1.IBatchUnarchiveApplicationsResponse,
@@ -1554,7 +1593,7 @@ export class ApplicationServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('batchUnarchiveApplications response %j', response);
+          this._log.debug('batchUnarchiveApplications response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -1569,7 +1608,7 @@ export class ApplicationServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('batchUnarchiveApplications response %j', response);
+          this._log.debug('batchUnarchiveApplications response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -1614,6 +1653,14 @@ export class ApplicationServiceClient {
    *   Optional. Expression to filter the response.
    *    See syntax details at
    *    https://developers.google.com/ad-manager/api/beta/filters
+   *
+   *   Syntax summary: double-quoted `"..."` (never `'...'`) strings and RFC 3339
+   *   timestamps, full resource names on reference fields (for example, `order =
+   *   "networks/123/orders/456"`, not `*Id` or bare IDs), prefix or suffix `*`
+   *   wildcards with `=` (`displayName = "foo*"`), `:` for substring or
+   *   repeated-field matching, unquoted enums and booleans, uppercase
+   *   `AND`/`OR`/`NOT`, and standalone `IN(field, SET(v1, v2))` (not `field IN
+   *   (...)`).
    *
    *   **Filterable fields:**
    *
@@ -1728,11 +1775,11 @@ export class ApplicationServiceClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listApplications values %j', values);
+          this._log.debug('listApplications values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listApplications request %j', request);
+    this._log.debug('listApplications request %j', request);
     return this.innerApiCalls
       .listApplications(request, options, wrappedCallback)
       ?.then(
@@ -1741,7 +1788,7 @@ export class ApplicationServiceClient {
           protos.google.ads.admanager.v1.IListApplicationsRequest | null,
           protos.google.ads.admanager.v1.IListApplicationsResponse,
         ]) => {
-          this._log.info('listApplications values %j', response);
+          this._log.debug('listApplications values %j', response);
           return [response, input, output];
         },
       );
@@ -1769,6 +1816,14 @@ export class ApplicationServiceClient {
    *   Optional. Expression to filter the response.
    *    See syntax details at
    *    https://developers.google.com/ad-manager/api/beta/filters
+   *
+   *   Syntax summary: double-quoted `"..."` (never `'...'`) strings and RFC 3339
+   *   timestamps, full resource names on reference fields (for example, `order =
+   *   "networks/123/orders/456"`, not `*Id` or bare IDs), prefix or suffix `*`
+   *   wildcards with `=` (`displayName = "foo*"`), `:` for substring or
+   *   repeated-field matching, unquoted enums and booleans, uppercase
+   *   `AND`/`OR`/`NOT`, and standalone `IN(field, SET(v1, v2))` (not `field IN
+   *   (...)`).
    *
    *   **Filterable fields:**
    *
@@ -1815,7 +1870,7 @@ export class ApplicationServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listApplications stream %j', request);
+    this._log.debug('listApplications stream %j', request);
     return this.descriptors.page.listApplications.createStream(
       this.innerApiCalls.listApplications as GaxCall,
       request,
@@ -1847,6 +1902,14 @@ export class ApplicationServiceClient {
    *   Optional. Expression to filter the response.
    *    See syntax details at
    *    https://developers.google.com/ad-manager/api/beta/filters
+   *
+   *   Syntax summary: double-quoted `"..."` (never `'...'`) strings and RFC 3339
+   *   timestamps, full resource names on reference fields (for example, `order =
+   *   "networks/123/orders/456"`, not `*Id` or bare IDs), prefix or suffix `*`
+   *   wildcards with `=` (`displayName = "foo*"`), `:` for substring or
+   *   repeated-field matching, unquoted enums and booleans, uppercase
+   *   `AND`/`OR`/`NOT`, and standalone `IN(field, SET(v1, v2))` (not `field IN
+   *   (...)`).
    *
    *   **Filterable fields:**
    *
@@ -1894,7 +1957,7 @@ export class ApplicationServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listApplications iterate %j', request);
+    this._log.debug('listApplications iterate %j', request);
     return this.descriptors.page.listApplications.asyncIterate(
       this.innerApiCalls['listApplications'] as GaxCall,
       request as {},
@@ -1953,6 +2016,44 @@ export class ApplicationServiceClient {
    */
   matchAdBreakFromAdBreakName(adBreakName: string) {
     return this.pathTemplates.adBreakPathTemplate.match(adBreakName).ad_break;
+  }
+
+  /**
+   * Return a fully-qualified adCategory resource name string.
+   *
+   * @param {string} network_code
+   * @param {string} ad_category
+   * @returns {string} Resource name string.
+   */
+  adCategoryPath(networkCode: string, adCategory: string) {
+    return this.pathTemplates.adCategoryPathTemplate.render({
+      network_code: networkCode,
+      ad_category: adCategory,
+    });
+  }
+
+  /**
+   * Parse the network_code from AdCategory resource.
+   *
+   * @param {string} adCategoryName
+   *   A fully-qualified path representing AdCategory resource.
+   * @returns {string} A string representing the network_code.
+   */
+  matchNetworkCodeFromAdCategoryName(adCategoryName: string) {
+    return this.pathTemplates.adCategoryPathTemplate.match(adCategoryName)
+      .network_code;
+  }
+
+  /**
+   * Parse the ad_category from AdCategory resource.
+   *
+   * @param {string} adCategoryName
+   *   A fully-qualified path representing AdCategory resource.
+   * @returns {string} A string representing the ad_category.
+   */
+  matchAdCategoryFromAdCategoryName(adCategoryName: string) {
+    return this.pathTemplates.adCategoryPathTemplate.match(adCategoryName)
+      .ad_category;
   }
 
   /**
@@ -2123,6 +2224,53 @@ export class ApplicationServiceClient {
   }
 
   /**
+   * Return a fully-qualified allocationDeliveryProfile resource name string.
+   *
+   * @param {string} network_code
+   * @param {string} allocation_delivery_profile
+   * @returns {string} Resource name string.
+   */
+  allocationDeliveryProfilePath(
+    networkCode: string,
+    allocationDeliveryProfile: string,
+  ) {
+    return this.pathTemplates.allocationDeliveryProfilePathTemplate.render({
+      network_code: networkCode,
+      allocation_delivery_profile: allocationDeliveryProfile,
+    });
+  }
+
+  /**
+   * Parse the network_code from AllocationDeliveryProfile resource.
+   *
+   * @param {string} allocationDeliveryProfileName
+   *   A fully-qualified path representing AllocationDeliveryProfile resource.
+   * @returns {string} A string representing the network_code.
+   */
+  matchNetworkCodeFromAllocationDeliveryProfileName(
+    allocationDeliveryProfileName: string,
+  ) {
+    return this.pathTemplates.allocationDeliveryProfilePathTemplate.match(
+      allocationDeliveryProfileName,
+    ).network_code;
+  }
+
+  /**
+   * Parse the allocation_delivery_profile from AllocationDeliveryProfile resource.
+   *
+   * @param {string} allocationDeliveryProfileName
+   *   A fully-qualified path representing AllocationDeliveryProfile resource.
+   * @returns {string} A string representing the allocation_delivery_profile.
+   */
+  matchAllocationDeliveryProfileFromAllocationDeliveryProfileName(
+    allocationDeliveryProfileName: string,
+  ) {
+    return this.pathTemplates.allocationDeliveryProfilePathTemplate.match(
+      allocationDeliveryProfileName,
+    ).allocation_delivery_profile;
+  }
+
+  /**
    * Return a fully-qualified application resource name string.
    *
    * @param {string} network_code
@@ -2158,6 +2306,42 @@ export class ApplicationServiceClient {
   matchApplicationFromApplicationName(applicationName: string) {
     return this.pathTemplates.applicationPathTemplate.match(applicationName)
       .application;
+  }
+
+  /**
+   * Return a fully-qualified asset resource name string.
+   *
+   * @param {string} network_code
+   * @param {string} asset
+   * @returns {string} Resource name string.
+   */
+  assetPath(networkCode: string, asset: string) {
+    return this.pathTemplates.assetPathTemplate.render({
+      network_code: networkCode,
+      asset: asset,
+    });
+  }
+
+  /**
+   * Parse the network_code from Asset resource.
+   *
+   * @param {string} assetName
+   *   A fully-qualified path representing Asset resource.
+   * @returns {string} A string representing the network_code.
+   */
+  matchNetworkCodeFromAssetName(assetName: string) {
+    return this.pathTemplates.assetPathTemplate.match(assetName).network_code;
+  }
+
+  /**
+   * Parse the asset from Asset resource.
+   *
+   * @param {string} assetName
+   *   A fully-qualified path representing Asset resource.
+   * @returns {string} A string representing the asset.
+   */
+  matchAssetFromAssetName(assetName: string) {
+    return this.pathTemplates.assetPathTemplate.match(assetName).asset;
   }
 
   /**
@@ -2198,6 +2382,53 @@ export class ApplicationServiceClient {
     return this.pathTemplates.audienceSegmentPathTemplate.match(
       audienceSegmentName,
     ).audience_segment;
+  }
+
+  /**
+   * Return a fully-qualified audienceSegmentCategory resource name string.
+   *
+   * @param {string} network_code
+   * @param {string} audience_segment_category
+   * @returns {string} Resource name string.
+   */
+  audienceSegmentCategoryPath(
+    networkCode: string,
+    audienceSegmentCategory: string,
+  ) {
+    return this.pathTemplates.audienceSegmentCategoryPathTemplate.render({
+      network_code: networkCode,
+      audience_segment_category: audienceSegmentCategory,
+    });
+  }
+
+  /**
+   * Parse the network_code from AudienceSegmentCategory resource.
+   *
+   * @param {string} audienceSegmentCategoryName
+   *   A fully-qualified path representing AudienceSegmentCategory resource.
+   * @returns {string} A string representing the network_code.
+   */
+  matchNetworkCodeFromAudienceSegmentCategoryName(
+    audienceSegmentCategoryName: string,
+  ) {
+    return this.pathTemplates.audienceSegmentCategoryPathTemplate.match(
+      audienceSegmentCategoryName,
+    ).network_code;
+  }
+
+  /**
+   * Parse the audience_segment_category from AudienceSegmentCategory resource.
+   *
+   * @param {string} audienceSegmentCategoryName
+   *   A fully-qualified path representing AudienceSegmentCategory resource.
+   * @returns {string} A string representing the audience_segment_category.
+   */
+  matchAudienceSegmentCategoryFromAudienceSegmentCategoryName(
+    audienceSegmentCategoryName: string,
+  ) {
+    return this.pathTemplates.audienceSegmentCategoryPathTemplate.match(
+      audienceSegmentCategoryName,
+    ).audience_segment_category;
   }
 
   /**
@@ -2391,6 +2622,44 @@ export class ApplicationServiceClient {
   matchCdnConfigFromCdnConfigName(cdnConfigName: string) {
     return this.pathTemplates.cdnConfigPathTemplate.match(cdnConfigName)
       .cdn_config;
+  }
+
+  /**
+   * Return a fully-qualified changeEvent resource name string.
+   *
+   * @param {string} network_code
+   * @param {string} change_event
+   * @returns {string} Resource name string.
+   */
+  changeEventPath(networkCode: string, changeEvent: string) {
+    return this.pathTemplates.changeEventPathTemplate.render({
+      network_code: networkCode,
+      change_event: changeEvent,
+    });
+  }
+
+  /**
+   * Parse the network_code from ChangeEvent resource.
+   *
+   * @param {string} changeEventName
+   *   A fully-qualified path representing ChangeEvent resource.
+   * @returns {string} A string representing the network_code.
+   */
+  matchNetworkCodeFromChangeEventName(changeEventName: string) {
+    return this.pathTemplates.changeEventPathTemplate.match(changeEventName)
+      .network_code;
+  }
+
+  /**
+   * Parse the change_event from ChangeEvent resource.
+   *
+   * @param {string} changeEventName
+   *   A fully-qualified path representing ChangeEvent resource.
+   * @returns {string} A string representing the change_event.
+   */
+  matchChangeEventFromChangeEventName(changeEventName: string) {
+    return this.pathTemplates.changeEventPathTemplate.match(changeEventName)
+      .change_event;
   }
 
   /**
@@ -3299,6 +3568,48 @@ export class ApplicationServiceClient {
   }
 
   /**
+   * Return a fully-qualified forecastAdjustment resource name string.
+   *
+   * @param {string} network_code
+   * @param {string} forecast_adjustment
+   * @returns {string} Resource name string.
+   */
+  forecastAdjustmentPath(networkCode: string, forecastAdjustment: string) {
+    return this.pathTemplates.forecastAdjustmentPathTemplate.render({
+      network_code: networkCode,
+      forecast_adjustment: forecastAdjustment,
+    });
+  }
+
+  /**
+   * Parse the network_code from ForecastAdjustment resource.
+   *
+   * @param {string} forecastAdjustmentName
+   *   A fully-qualified path representing ForecastAdjustment resource.
+   * @returns {string} A string representing the network_code.
+   */
+  matchNetworkCodeFromForecastAdjustmentName(forecastAdjustmentName: string) {
+    return this.pathTemplates.forecastAdjustmentPathTemplate.match(
+      forecastAdjustmentName,
+    ).network_code;
+  }
+
+  /**
+   * Parse the forecast_adjustment from ForecastAdjustment resource.
+   *
+   * @param {string} forecastAdjustmentName
+   *   A fully-qualified path representing ForecastAdjustment resource.
+   * @returns {string} A string representing the forecast_adjustment.
+   */
+  matchForecastAdjustmentFromForecastAdjustmentName(
+    forecastAdjustmentName: string,
+  ) {
+    return this.pathTemplates.forecastAdjustmentPathTemplate.match(
+      forecastAdjustmentName,
+    ).forecast_adjustment;
+  }
+
+  /**
    * Return a fully-qualified geoTarget resource name string.
    *
    * @param {string} network_code
@@ -3334,6 +3645,44 @@ export class ApplicationServiceClient {
   matchGeoTargetFromGeoTargetName(geoTargetName: string) {
     return this.pathTemplates.geoTargetPathTemplate.match(geoTargetName)
       .geo_target;
+  }
+
+  /**
+   * Return a fully-qualified inventoryUrl resource name string.
+   *
+   * @param {string} network_code
+   * @param {string} inventory_url
+   * @returns {string} Resource name string.
+   */
+  inventoryUrlPath(networkCode: string, inventoryUrl: string) {
+    return this.pathTemplates.inventoryUrlPathTemplate.render({
+      network_code: networkCode,
+      inventory_url: inventoryUrl,
+    });
+  }
+
+  /**
+   * Parse the network_code from InventoryUrl resource.
+   *
+   * @param {string} inventoryUrlName
+   *   A fully-qualified path representing InventoryUrl resource.
+   * @returns {string} A string representing the network_code.
+   */
+  matchNetworkCodeFromInventoryUrlName(inventoryUrlName: string) {
+    return this.pathTemplates.inventoryUrlPathTemplate.match(inventoryUrlName)
+      .network_code;
+  }
+
+  /**
+   * Parse the inventory_url from InventoryUrl resource.
+   *
+   * @param {string} inventoryUrlName
+   *   A fully-qualified path representing InventoryUrl resource.
+   * @returns {string} A string representing the inventory_url.
+   */
+  matchInventoryUrlFromInventoryUrlName(inventoryUrlName: string) {
+    return this.pathTemplates.inventoryUrlPathTemplate.match(inventoryUrlName)
+      .inventory_url;
   }
 
   /**
@@ -3408,6 +3757,111 @@ export class ApplicationServiceClient {
   matchLineItemFromLineItemName(lineItemName: string) {
     return this.pathTemplates.lineItemPathTemplate.match(lineItemName)
       .line_item;
+  }
+
+  /**
+   * Return a fully-qualified lineItemCreativeAssociation resource name string.
+   *
+   * @param {string} network_code
+   * @param {string} line_item
+   * @param {string} creative
+   * @returns {string} Resource name string.
+   */
+  lineItemCreativeAssociationPath(
+    networkCode: string,
+    lineItem: string,
+    creative: string,
+  ) {
+    return this.pathTemplates.lineItemCreativeAssociationPathTemplate.render({
+      network_code: networkCode,
+      line_item: lineItem,
+      creative: creative,
+    });
+  }
+
+  /**
+   * Parse the network_code from LineItemCreativeAssociation resource.
+   *
+   * @param {string} lineItemCreativeAssociationName
+   *   A fully-qualified path representing LineItemCreativeAssociation resource.
+   * @returns {string} A string representing the network_code.
+   */
+  matchNetworkCodeFromLineItemCreativeAssociationName(
+    lineItemCreativeAssociationName: string,
+  ) {
+    return this.pathTemplates.lineItemCreativeAssociationPathTemplate.match(
+      lineItemCreativeAssociationName,
+    ).network_code;
+  }
+
+  /**
+   * Parse the line_item from LineItemCreativeAssociation resource.
+   *
+   * @param {string} lineItemCreativeAssociationName
+   *   A fully-qualified path representing LineItemCreativeAssociation resource.
+   * @returns {string} A string representing the line_item.
+   */
+  matchLineItemFromLineItemCreativeAssociationName(
+    lineItemCreativeAssociationName: string,
+  ) {
+    return this.pathTemplates.lineItemCreativeAssociationPathTemplate.match(
+      lineItemCreativeAssociationName,
+    ).line_item;
+  }
+
+  /**
+   * Parse the creative from LineItemCreativeAssociation resource.
+   *
+   * @param {string} lineItemCreativeAssociationName
+   *   A fully-qualified path representing LineItemCreativeAssociation resource.
+   * @returns {string} A string representing the creative.
+   */
+  matchCreativeFromLineItemCreativeAssociationName(
+    lineItemCreativeAssociationName: string,
+  ) {
+    return this.pathTemplates.lineItemCreativeAssociationPathTemplate.match(
+      lineItemCreativeAssociationName,
+    ).creative;
+  }
+
+  /**
+   * Return a fully-qualified lineItemTemplate resource name string.
+   *
+   * @param {string} network_code
+   * @param {string} line_item_template
+   * @returns {string} Resource name string.
+   */
+  lineItemTemplatePath(networkCode: string, lineItemTemplate: string) {
+    return this.pathTemplates.lineItemTemplatePathTemplate.render({
+      network_code: networkCode,
+      line_item_template: lineItemTemplate,
+    });
+  }
+
+  /**
+   * Parse the network_code from LineItemTemplate resource.
+   *
+   * @param {string} lineItemTemplateName
+   *   A fully-qualified path representing LineItemTemplate resource.
+   * @returns {string} A string representing the network_code.
+   */
+  matchNetworkCodeFromLineItemTemplateName(lineItemTemplateName: string) {
+    return this.pathTemplates.lineItemTemplatePathTemplate.match(
+      lineItemTemplateName,
+    ).network_code;
+  }
+
+  /**
+   * Parse the line_item_template from LineItemTemplate resource.
+   *
+   * @param {string} lineItemTemplateName
+   *   A fully-qualified path representing LineItemTemplate resource.
+   * @returns {string} A string representing the line_item_template.
+   */
+  matchLineItemTemplateFromLineItemTemplateName(lineItemTemplateName: string) {
+    return this.pathTemplates.lineItemTemplatePathTemplate.match(
+      lineItemTemplateName,
+    ).line_item_template;
   }
 
   /**
@@ -4031,6 +4485,43 @@ export class ApplicationServiceClient {
   }
 
   /**
+   * Return a fully-qualified proposal resource name string.
+   *
+   * @param {string} network_code
+   * @param {string} proposal
+   * @returns {string} Resource name string.
+   */
+  proposalPath(networkCode: string, proposal: string) {
+    return this.pathTemplates.proposalPathTemplate.render({
+      network_code: networkCode,
+      proposal: proposal,
+    });
+  }
+
+  /**
+   * Parse the network_code from Proposal resource.
+   *
+   * @param {string} proposalName
+   *   A fully-qualified path representing Proposal resource.
+   * @returns {string} A string representing the network_code.
+   */
+  matchNetworkCodeFromProposalName(proposalName: string) {
+    return this.pathTemplates.proposalPathTemplate.match(proposalName)
+      .network_code;
+  }
+
+  /**
+   * Parse the proposal from Proposal resource.
+   *
+   * @param {string} proposalName
+   *   A fully-qualified path representing Proposal resource.
+   * @returns {string} A string representing the proposal.
+   */
+  matchProposalFromProposalName(proposalName: string) {
+    return this.pathTemplates.proposalPathTemplate.match(proposalName).proposal;
+  }
+
+  /**
    * Return a fully-qualified report resource name string.
    *
    * @param {string} network_code
@@ -4415,6 +4906,53 @@ export class ApplicationServiceClient {
   }
 
   /**
+   * Return a fully-qualified trafficForecastSegment resource name string.
+   *
+   * @param {string} network_code
+   * @param {string} traffic_forecast_segment
+   * @returns {string} Resource name string.
+   */
+  trafficForecastSegmentPath(
+    networkCode: string,
+    trafficForecastSegment: string,
+  ) {
+    return this.pathTemplates.trafficForecastSegmentPathTemplate.render({
+      network_code: networkCode,
+      traffic_forecast_segment: trafficForecastSegment,
+    });
+  }
+
+  /**
+   * Parse the network_code from TrafficForecastSegment resource.
+   *
+   * @param {string} trafficForecastSegmentName
+   *   A fully-qualified path representing TrafficForecastSegment resource.
+   * @returns {string} A string representing the network_code.
+   */
+  matchNetworkCodeFromTrafficForecastSegmentName(
+    trafficForecastSegmentName: string,
+  ) {
+    return this.pathTemplates.trafficForecastSegmentPathTemplate.match(
+      trafficForecastSegmentName,
+    ).network_code;
+  }
+
+  /**
+   * Parse the traffic_forecast_segment from TrafficForecastSegment resource.
+   *
+   * @param {string} trafficForecastSegmentName
+   *   A fully-qualified path representing TrafficForecastSegment resource.
+   * @returns {string} A string representing the traffic_forecast_segment.
+   */
+  matchTrafficForecastSegmentFromTrafficForecastSegmentName(
+    trafficForecastSegmentName: string,
+  ) {
+    return this.pathTemplates.trafficForecastSegmentPathTemplate.match(
+      trafficForecastSegmentName,
+    ).traffic_forecast_segment;
+  }
+
+  /**
    * Return a fully-qualified user resource name string.
    *
    * @param {string} network_code
@@ -4528,6 +5066,82 @@ export class ApplicationServiceClient {
   matchWebPropertyFromWebPropertyName(webPropertyName: string) {
     return this.pathTemplates.webPropertyPathTemplate.match(webPropertyName)
       .web_property;
+  }
+
+  /**
+   * Return a fully-qualified yieldGroup resource name string.
+   *
+   * @param {string} network_code
+   * @param {string} yield_group
+   * @returns {string} Resource name string.
+   */
+  yieldGroupPath(networkCode: string, yieldGroup: string) {
+    return this.pathTemplates.yieldGroupPathTemplate.render({
+      network_code: networkCode,
+      yield_group: yieldGroup,
+    });
+  }
+
+  /**
+   * Parse the network_code from YieldGroup resource.
+   *
+   * @param {string} yieldGroupName
+   *   A fully-qualified path representing YieldGroup resource.
+   * @returns {string} A string representing the network_code.
+   */
+  matchNetworkCodeFromYieldGroupName(yieldGroupName: string) {
+    return this.pathTemplates.yieldGroupPathTemplate.match(yieldGroupName)
+      .network_code;
+  }
+
+  /**
+   * Parse the yield_group from YieldGroup resource.
+   *
+   * @param {string} yieldGroupName
+   *   A fully-qualified path representing YieldGroup resource.
+   * @returns {string} A string representing the yield_group.
+   */
+  matchYieldGroupFromYieldGroupName(yieldGroupName: string) {
+    return this.pathTemplates.yieldGroupPathTemplate.match(yieldGroupName)
+      .yield_group;
+  }
+
+  /**
+   * Return a fully-qualified yieldPartner resource name string.
+   *
+   * @param {string} network_code
+   * @param {string} yield_partner
+   * @returns {string} Resource name string.
+   */
+  yieldPartnerPath(networkCode: string, yieldPartner: string) {
+    return this.pathTemplates.yieldPartnerPathTemplate.render({
+      network_code: networkCode,
+      yield_partner: yieldPartner,
+    });
+  }
+
+  /**
+   * Parse the network_code from YieldPartner resource.
+   *
+   * @param {string} yieldPartnerName
+   *   A fully-qualified path representing YieldPartner resource.
+   * @returns {string} A string representing the network_code.
+   */
+  matchNetworkCodeFromYieldPartnerName(yieldPartnerName: string) {
+    return this.pathTemplates.yieldPartnerPathTemplate.match(yieldPartnerName)
+      .network_code;
+  }
+
+  /**
+   * Parse the yield_partner from YieldPartner resource.
+   *
+   * @param {string} yieldPartnerName
+   *   A fully-qualified path representing YieldPartner resource.
+   * @returns {string} A string representing the yield_partner.
+   */
+  matchYieldPartnerFromYieldPartnerName(yieldPartnerName: string) {
+    return this.pathTemplates.yieldPartnerPathTemplate.match(yieldPartnerName)
+      .yield_partner;
   }
 
   /**
