@@ -73,8 +73,6 @@ export class LeaseManager extends EventEmitter {
   private _messages: Set<Message>;
   private _options!: FlowControlOptions;
   private _pending: Message[];
-  private _delivery = new Set<Message>();
-  private _deliveryScheduled = false;
   private _subscriber: Subscriber;
   private _timer?: NodeJS.Timeout;
   constructor(sub: Subscriber, options = {}) {
@@ -162,7 +160,6 @@ export class LeaseManager extends EventEmitter {
 
     this._pending = [];
     const remaining = Array.from(this._messages);
-    this._delivery.clear();
     this._messages.clear();
     this.bytes = 0;
 
@@ -217,7 +214,6 @@ export class LeaseManager extends EventEmitter {
     const wasFull = this.isFull();
 
     this._messages.delete(message);
-    this._delivery.delete(message);
     this.bytes -= message.length;
 
     if (wasFull && !this.isFull()) {
@@ -269,50 +265,6 @@ export class LeaseManager extends EventEmitter {
 
     this._options = Object.assign(defaults, options);
   }
-
-  resume(): void {
-    if (this._deliveryScheduled || this._subscriber.isPaused) return;
-    this._deliveryScheduled = true;
-    process.nextTick(() => {
-      this._deliveryScheduled = false;
-      for (const message of this._delivery) {
-        if (!this._subscriber.isOpen || this._subscriber.isPaused) {
-          break;
-        }
-        this._delivery.delete(message);
-        message.subSpans.flowEnd();
-        message.dispatched();
-        logs.callbackDelivery.info(
-          'message (ID %s, ackID %s) delivery to user callbacks',
-          message.id,
-          message.ackId,
-        );
-        message.subSpans.processingStart(this._subscriber.name);
-        try {
-          this._subscriber.emit('message', message);
-        } catch (e: unknown) {
-          logs.callbackExceptions.error(
-            'message (ID %s, ackID %s) caused a user callback exception: %o',
-            message.id,
-            message.ackId,
-            e,
-          );
-          this._subscriber.emit(
-            'debug',
-            new DebugMessage('error during user callback', e as Error),
-          );
-        }
-      }
-    });
-  }
-
-  nackUndelivered(): void {
-    for (const message of this._messages) {
-      if (!message.isDispatched()) {
-        message.nack();
-      }
-    }
-  }
   /**
    * Stops extending message deadlines.
    *
@@ -338,8 +290,30 @@ export class LeaseManager extends EventEmitter {
    */
   private _dispense(message: Message): void {
     if (this._subscriber.isOpen) {
-      this._delivery.add(message);
-      this.resume();
+      message.subSpans.flowEnd();
+      process.nextTick(() => {
+        message.dispatched();
+        logs.callbackDelivery.info(
+          'message (ID %s, ackID %s) delivery to user callbacks',
+          message.id,
+          message.ackId,
+        );
+        message.subSpans.processingStart(this._subscriber.name);
+        try {
+          this._subscriber.emit('message', message);
+        } catch (e: unknown) {
+          logs.callbackExceptions.error(
+            'message (ID %s, ackID %s) caused a user callback exception: %o',
+            message.id,
+            message.ackId,
+            e,
+          );
+          this._subscriber.emit(
+            'debug',
+            new DebugMessage('error during user callback', e as Error),
+          );
+        }
+      });
     }
   }
   /**

@@ -693,7 +693,6 @@ export class Subscriber extends EventEmitter {
   maxBytes: number;
   useLegacyFlowControl: boolean;
   isOpen: boolean;
-  isPaused = false;
   maxExtensionTime: Duration;
   private _acks!: AckQueue;
   private _histogram: Histogram;
@@ -703,6 +702,7 @@ export class Subscriber extends EventEmitter {
   private _name!: string;
   private _options!: SubscriberOptions;
   private _stream!: MessageStream;
+  private _isPullingPaused = false;
   private _subscription: Subscription;
 
   // We keep this separate from ackDeadline, because ackDeadline could
@@ -1012,8 +1012,6 @@ export class Subscriber extends EventEmitter {
         this._inventory.on('empty', r);
       });
 
-      this._inventory.nackUndelivered();
-
       await this.#awaitTimeoutAndCheck(emptyPromise, waitTimeout);
     }
 
@@ -1194,12 +1192,12 @@ export class Subscriber extends EventEmitter {
     this._inventory
       .on('full', () => this._stream.pause())
       .on('free', () => {
-        if (!this.isPaused && !this._inventory.isFull()) {
+        if (!this._isPullingPaused && !this._inventory.isFull()) {
           this._stream.resume();
         }
       });
 
-    if (this.isPaused) {
+    if (this._isPullingPaused) {
       this._stream.pause();
     }
 
@@ -1211,20 +1209,17 @@ export class Subscriber extends EventEmitter {
     this.isOpen = true;
   }
 
-  pause(): void {
-    this.isPaused = true;
+  pausePulling(): void {
+    this._isPullingPaused = true;
     if (this.isOpen) {
       this._stream.pause();
     }
   }
 
-  resume(): void {
-    this.isPaused = false;
-    if (this.isOpen) {
-      this._inventory.resume();
-      if (!this._inventory.isFull()) {
-        this._stream.resume();
-      }
+  resumePulling(): void {
+    this._isPullingPaused = false;
+    if (this.isOpen && !this._inventory.isFull()) {
+      this._stream.resume();
     }
   }
 

@@ -90,8 +90,8 @@ class FakeSubscriber extends EventEmitter {
   async close(): Promise<void> {
     this.isOpen = false;
   }
-  pause(): void {}
-  resume(): void {}
+  pausePulling(): void {}
+  resumePulling(): void {}
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   setOptions(options: SubscriberOptions): void {}
 }
@@ -892,12 +892,12 @@ describe('Subscription', () => {
     });
   });
 
-  it('forwards delivery pause and resume without closing', () => {
-    const pause = sandbox.spy(subscriber, 'pause');
-    const resume = sandbox.spy(subscriber, 'resume');
+  it('forwards pulling pause and resume without closing', () => {
+    const pause = sandbox.spy(subscriber, 'pausePulling');
+    const resume = sandbox.spy(subscriber, 'resumePulling');
     const close = sandbox.spy(subscriber, 'close');
-    subscription.pause();
-    subscription.resume();
+    subscription.pausePulling();
+    subscription.resumePulling();
     assert.strictEqual(pause.calledOnce, true);
     assert.strictEqual(resume.calledOnce, true);
     assert.strictEqual(close.called, false);

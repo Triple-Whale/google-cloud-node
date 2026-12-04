@@ -103,8 +103,6 @@ class FakeLeaseManager extends EventEmitter {
   }
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   remove(message: s.Message): void {}
-  resume(): void {}
-  nackUndelivered(): void {}
   isFull(): boolean {
     return false;
   }
@@ -1109,17 +1107,15 @@ describe('Subscriber', () => {
     });
   });
 
-  describe('delivery pause', () => {
+  describe('pulling pause', () => {
     it('keeps the transport paused when acknowledgements free inventory', () => {
       const inventory: FakeLeaseManager = stubs.get('inventory');
       const stream: FakeMessageStream = stubs.get('messageStream');
-      subscriber.pause();
+      subscriber.pausePulling();
       const resume = sandbox.stub(stream, 'resume');
       inventory.emit('free');
       assert.strictEqual(resume.called, false);
-      const delivery = sandbox.spy(inventory, 'resume');
-      subscriber.resume();
-      assert.strictEqual(delivery.calledOnce, true);
+      subscriber.resumePulling();
       assert.strictEqual(resume.calledOnce, true);
     });
 
@@ -1128,28 +1124,27 @@ describe('Subscriber', () => {
       const stream: FakeMessageStream = stubs.get('messageStream');
       sandbox.stub(inventory, 'isFull').returns(true);
       const resume = sandbox.stub(stream, 'resume');
-      subscriber.pause();
-      subscriber.resume();
+      subscriber.pausePulling();
+      subscriber.resumePulling();
       inventory.emit('free');
       assert.strictEqual(resume.called, false);
     });
 
     it('preserves a pause set before opening', async () => {
       await subscriber.close();
-      subscriber.pause();
+      subscriber.pausePulling();
       subscriber.open();
       const stream: FakeMessageStream = stubs.get('messageStream');
       assert.strictEqual(stream.isPaused(), true);
-      assert.strictEqual(subscriber.isPaused, true);
-      subscriber.resume();
+      subscriber.resumePulling();
       assert.strictEqual(stream.isPaused(), false);
     });
 
     it('does not reopen a closed subscriber when resuming', async () => {
       await subscriber.close();
-      subscriber.pause();
+      subscriber.pausePulling();
       const open = sandbox.spy(subscriber, 'open');
-      subscriber.resume();
+      subscriber.resumePulling();
       assert.strictEqual(subscriber.isOpen, false);
       assert.strictEqual(open.called, false);
     });
