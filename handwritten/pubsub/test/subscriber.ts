@@ -103,6 +103,9 @@ class FakeLeaseManager extends EventEmitter {
   }
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   remove(message: s.Message): void {}
+  isFull(): boolean {
+    return false;
+  }
 
   _isEmpty = true;
   isEmpty(): boolean {
@@ -1108,6 +1111,49 @@ describe('Subscriber', () => {
     it('should set isOpen to false', () => {
       subscriber.open();
       assert.strictEqual(subscriber.isOpen, true);
+    });
+  });
+
+  describe('pulling pause', () => {
+    it('keeps the transport paused when acknowledgements free inventory', () => {
+      const inventory: FakeLeaseManager = stubs.get('inventory');
+      const stream: FakeMessageStream = stubs.get('messageStream');
+      subscriber.pausePulling();
+      const resume = sandbox.stub(stream, 'resume');
+      inventory.emit('free');
+      assert.strictEqual(resume.called, false);
+      subscriber.resumePulling();
+      assert.strictEqual(resume.calledOnce, true);
+    });
+
+    it('does not resume a transport whose inventory is still full', () => {
+      const inventory: FakeLeaseManager = stubs.get('inventory');
+      const stream: FakeMessageStream = stubs.get('messageStream');
+      sandbox.stub(inventory, 'isFull').returns(true);
+      const resume = sandbox.stub(stream, 'resume');
+      subscriber.pausePulling();
+      subscriber.resumePulling();
+      inventory.emit('free');
+      assert.strictEqual(resume.called, false);
+    });
+
+    it('preserves a pause set before opening', async () => {
+      await subscriber.close();
+      subscriber.pausePulling();
+      subscriber.open();
+      const stream: FakeMessageStream = stubs.get('messageStream');
+      assert.strictEqual(stream.isPaused(), true);
+      subscriber.resumePulling();
+      assert.strictEqual(stream.isPaused(), false);
+    });
+
+    it('does not reopen a closed subscriber when resuming', async () => {
+      await subscriber.close();
+      subscriber.pausePulling();
+      const open = sandbox.spy(subscriber, 'open');
+      subscriber.resumePulling();
+      assert.strictEqual(subscriber.isOpen, false);
+      assert.strictEqual(open.called, false);
     });
   });
 
